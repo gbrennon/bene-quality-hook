@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-kotlin-no-runtime-command-execution
+  - id: bene-kotlin-no-runtime-command-execution
     languages:
       - kotlin
     severity: ERROR
