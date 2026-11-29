@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-bash-no-dynamic-eval
+  - id: bene-bash-no-dynamic-eval
     languages:
       - bash
     severity: ERROR
