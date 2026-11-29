@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-scala-no-unsafe-deserialization
+  - id: bene-scala-no-unsafe-deserialization
     languages:
       - scala
     severity: ERROR
