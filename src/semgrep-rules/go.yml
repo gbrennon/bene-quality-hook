@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-go-no-shell-command-execution
+  - id: bene-go-no-shell-command-execution
     languages:
       - go
     severity: ERROR
