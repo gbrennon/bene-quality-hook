@@ -37,9 +37,9 @@ HUMAN_APPROVED_E2E_UPDATE=1 scripts/update-e2e-manifest.sh
 After installing the hook, open a fresh Pi or OMP session and use:
 
 ```text
-/code-quality show
-/code-quality set max-complexity 9
-/code-quality reset max-complexity
+/bene show
+/bene set max-complexity 9
+/bene reset max-complexity
 ```
 
 Successful commands render a read-only panel in interactive sessions. The next
