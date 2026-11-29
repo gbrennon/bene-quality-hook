@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-lua-no-shell-command-execution
+  - id: bene-lua-no-shell-command-execution
     languages:
       - lua
     severity: ERROR
