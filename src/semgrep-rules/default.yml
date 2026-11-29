@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-no-dynamic-code-execution
+  - id: bene-no-dynamic-code-execution
     languages:
       - javascript
       - typescript
@@ -18,7 +18,7 @@ rules:
       - pattern: Function(...)
       - pattern: new Function(...)
 
-  - id: ai-toolkit-no-child-process-exec
+  - id: bene-no-child-process-exec
     languages:
       - javascript
       - typescript
@@ -35,7 +35,7 @@ rules:
     pattern-either:
       - pattern: child_process.exec(...)
 
-  - id: ai-toolkit-no-inner-html-assignment
+  - id: bene-no-inner-html-assignment
     languages:
       - javascript
       - typescript
