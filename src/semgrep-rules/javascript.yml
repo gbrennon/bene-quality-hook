@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-javascript-no-dynamic-code-execution
+  - id: bene-javascript-no-dynamic-code-execution
     languages:
       - javascript
     severity: ERROR
@@ -14,7 +14,7 @@ rules:
       - pattern: Function(...)
       - pattern: new Function(...)
 
-  - id: ai-toolkit-javascript-no-inner-html-assignment
+  - id: bene-javascript-no-inner-html-assignment
     languages:
       - javascript
     severity: ERROR
