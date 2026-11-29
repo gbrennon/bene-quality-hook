@@ -44,7 +44,7 @@ const bundledRuleCases = [
 ];
 describe("resolveSemgrepConfig", () => {
   test("prefers a repository .semgrep directory", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     const repositoryRules = join(directory, ".semgrep");
     await mkdir(repositoryRules);
@@ -56,7 +56,7 @@ describe("resolveSemgrepConfig", () => {
   });
 
   test("uses a repository semgrep directory when present", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     const repositoryRules = join(directory, "semgrep");
     await mkdir(repositoryRules);
@@ -68,7 +68,7 @@ describe("resolveSemgrepConfig", () => {
   });
 
   test.each(bundledRuleCases)("selects bundled %s rules by extension", async (_language, sourcePath, rulesFile) => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
 
     expect(resolveSemgrepConfig(directory, sourcePath, "/hook/semgrep-rules")).toBe(
@@ -77,7 +77,7 @@ describe("resolveSemgrepConfig", () => {
   });
 
   test("uses the default bundled rules for an unsupported extension", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
 
     expect(resolveSemgrepConfig(directory, "src/main.txt", "/hook/semgrep-rules")).toBe(
