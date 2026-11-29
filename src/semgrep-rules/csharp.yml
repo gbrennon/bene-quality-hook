@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-csharp-no-direct-process-start
+  - id: bene-csharp-no-direct-process-start
     languages:
       - csharp
     severity: ERROR
