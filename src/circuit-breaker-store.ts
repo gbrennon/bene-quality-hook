@@ -54,10 +54,10 @@ export class CircuitBreakerStore {
   }
 
   private resolveCircuitBreakerStatePath(options: CircuitBreakerOptions): string {
-    const customPath = options.statePath || process.env.AI_TOOLKIT_CIRCUIT_BREAKER_STATE;
+    const customPath = options.statePath || process.env.BENE_CIRCUIT_BREAKER_STATE;
     if (customPath) return customPath;
     const stateBase = process.env.XDG_STATE_HOME || join(homedir(), ".local", "state");
-    return join(stateBase, "ai-toolkit", "hook-circuit-breaker.json");
+    return join(stateBase, "bene", "hook-circuit-breaker.json");
   }
 
   private resolveCircuitBreakerThreshold(options: CircuitBreakerOptions): number {
@@ -67,7 +67,7 @@ export class CircuitBreakerStore {
 
   private readConfiguredCircuitBreakerThreshold(): number {
     const configured = Number.parseInt(
-      process.env.AI_TOOLKIT_CIRCUIT_BREAKER_THRESHOLD || "3",
+      process.env.BENE_CIRCUIT_BREAKER_THRESHOLD || "3",
       10,
     );
     return Number.isNaN(configured) ? 3 : configured;
