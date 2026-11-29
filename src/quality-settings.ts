@@ -52,7 +52,7 @@ export class QualitySettingsStore {
       options.configPath ??
       join(
         process.env.XDG_CONFIG_HOME || join(homedir(), ".config"),
-        "ai-toolkit",
+        "bene",
         "code-quality-hook.json",
       );
     this.configPath = resolve(configPath);
@@ -135,7 +135,7 @@ export class QualitySettingsStore {
 
   private resolveEnvironmentThreshold(): number {
     const environmentValue =
-      process.env.AI_TOOLKIT_CIRCUIT_BREAKER_THRESHOLD ||
+      process.env.BENE_CIRCUIT_BREAKER_THRESHOLD ||
       String(DEFAULT_QUALITY_SETTINGS.circuitBreakerThreshold);
     const configured = Number.parseInt(environmentValue, 10);
     return this.isValidNumericValue(configured)
@@ -145,7 +145,7 @@ export class QualitySettingsStore {
 
   private resolveStatePath(value: unknown): string | undefined {
     if (this.isValidStatePath(value)) return value;
-    const environmentPath = process.env.AI_TOOLKIT_CIRCUIT_BREAKER_STATE;
+    const environmentPath = process.env.BENE_CIRCUIT_BREAKER_STATE;
     return environmentPath || undefined;
   }
 
