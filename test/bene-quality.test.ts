@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import qualityHook, * as qualityHookEntrypoint from "../src/ai-toolkit-quality.ts";
+import qualityHook, * as qualityHookEntrypoint from "../src/bene-quality.ts";
 import { checkSourceCodePath } from "../src/check-source-code-path.ts";
 import { QualitySettingsStore } from "../src/quality-settings.ts";
 
@@ -109,10 +109,11 @@ function createFakeExtensionHost(): FakeExtensionHost {
 }
 
 function commandFor(host: FakeExtensionHost): CommandRegistration {
-  const command = host.commands.get("code-quality");
-  if (!command) throw new Error("code-quality command was not registered");
+  const command = host.commands.get("bene");
+  if (!command) throw new Error("bene command was not registered");
   return command;
 }
+
 
 function commandContext(host: FakeExtensionHost): CommandContext {
   return {
@@ -172,7 +173,7 @@ async function dispatchWrite(host: FakeExtensionHost, cwd: string): Promise<void
   await handler(writeEvent(), { cwd, sessionId: "test-session" });
 }
 
-describe("ai-toolkit-quality", () => {
+describe("bene-quality", () => {
   test("exports the hook registration function", () => {
     expect(typeof qualityHook).toBe("function");
   });
@@ -183,15 +184,15 @@ describe("ai-toolkit-quality", () => {
   });
 
   test("registers settings before the tool-result handler and uses the injected path", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-entrypoint-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const configPath = join(directory, "settings", "code-quality-hook.json");
     const host = createFakeExtensionHost();
     qualityHook(host.api, new QualitySettingsStore({ configPath }));
 
-    expect(host.actions).toEqual(["registerCommand:code-quality", "on:tool_result"]);
+    expect(host.actions).toEqual(["registerCommand:bene", "on:tool_result"]);
     expect(commandFor(host).description).toBe(
-      "Inspect or change code-quality hook settings",
+      "Inspect or change Bene quality hook settings",
     );
 
     await commandFor(host).handler("show", commandContext(host));
@@ -203,7 +204,7 @@ describe("ai-toolkit-quality", () => {
     );
   });
   test("offers subcommand and setting completions", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-entrypoint-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
     qualityHook(
@@ -226,7 +227,7 @@ describe("ai-toolkit-quality", () => {
     ]);
   });
   test("shows resolved settings as a read-only menu", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-entrypoint-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
     qualityHook(
@@ -241,7 +242,7 @@ describe("ai-toolkit-quality", () => {
     expect(host.customPanels).toHaveLength(1);
     expect(host.customPanels[0]).toEqual(
       expect.arrayContaining([
-        "Code-quality settings (read-only)",
+        "Bene quality settings (read-only)",
         "max-complexity=5",
         "max-function-length=50",
         "max-arguments=5",
@@ -253,7 +254,7 @@ describe("ai-toolkit-quality", () => {
     expect(host.notifications).toHaveLength(0);
   });
   test("opens a portable settings menu and applies the selected value", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-entrypoint-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
     qualityHook(
@@ -278,7 +279,7 @@ describe("ai-toolkit-quality", () => {
   });
 
   test("applies a successful setting command to the next tool-result event", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-entrypoint-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
     qualityHook(
@@ -301,7 +302,7 @@ describe("ai-toolkit-quality", () => {
   });
 
   test("rejects a failed setting command without changing the next invocation", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-entrypoint-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const configPath = join(directory, "settings", "code-quality-hook.json");
     const store = new QualitySettingsStore({ configPath });
@@ -317,7 +318,7 @@ describe("ai-toolkit-quality", () => {
   });
 
   test("reports reset and restores the resolved setting", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-entrypoint-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
     qualityHook(
