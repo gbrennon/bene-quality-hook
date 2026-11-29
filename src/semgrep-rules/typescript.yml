@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-typescript-no-dynamic-code-execution
+  - id: bene-typescript-no-dynamic-code-execution
     languages:
       - typescript
     severity: ERROR
@@ -14,7 +14,7 @@ rules:
       - pattern: Function(...)
       - pattern: new Function(...)
 
-  - id: ai-toolkit-typescript-no-inner-html-assignment
+  - id: bene-typescript-no-inner-html-assignment
     languages:
       - typescript
     severity: ERROR
