@@ -1,0 +1,98 @@
+# Usage
+
+Bene is a shared quality hook for Pi and OMP. It observes completed tool
+results and runs `check-code-quality` for modified source files before the next
+write or edit continues.
+
+## Prerequisites
+
+Ensure `check-code-quality`, `lizard`, and `semgrep` are installed and available
+on `PATH`:
+
+```bash
+check-code-quality --help
+lizard --version
+semgrep --version
+```
+
+The installers do not install these quality tools. Bun is required only for the
+repository's local installer and contributor test commands.
+
+## Install the published package
+
+```bash
+pi install npm:bene-code-quality-hook
+omp install bene-code-quality-hook
+```
+
+The package manifest exposes the shared entrypoint to both hosts.
+
+## Install loose local files
+
+From a checkout, use:
+
+```bash
+./scripts/install.sh
+```
+
+This replaces the Bene quality hook in both `~/.pi/agent/extensions` and
+`~/.omp/agent/hooks/post`. It does not install or modify notification hooks.
+The local installer requires Bun; set `BUN_COMMAND` when Bun is not on the
+usual `PATH`.
+
+For manual command testing without activating the tool-result hook:
+
+```bash
+./scripts/install.sh --dev
+```
+
+The development entrypoint registers `/bene` but not `tool_result`, so it
+cannot run quality checks automatically. The installer prints its path and the
+bundled rules directory.
+
+## Configure Bene
+
+The hook stores settings in
+`$XDG_CONFIG_HOME/bene/code-quality-hook.json`, or
+`$HOME/.config/bene/code-quality-hook.json` when `XDG_CONFIG_HOME` is unset.
+
+Available settings and defaults:
+
+- `max-complexity=5`
+- `max-function-length=50`
+- `max-arguments=5`
+- `circuit-breaker-threshold=3`
+- `circuit-breaker-state-path` unset, using environment/default resolution
+
+Use the shared command in Pi or OMP:
+
+```text
+/bene menu
+/bene show
+/bene set max-complexity 9
+/bene reset max-complexity
+/bene reset
+```
+
+In an interactive TUI, `/bene` or `/bene menu` opens a settings menu. The
+`show`, `set`, and `reset` forms remain available for scripting and
+non-interactive sessions. Changes apply to the next write or edit event and
+persist for later sessions.
+
+Circuit-breaker state uses `$XDG_STATE_HOME/bene/hook-circuit-breaker.json`, or
+`$HOME/.local/state/bene/hook-circuit-breaker.json` when `XDG_STATE_HOME` is
+unset. `BENE_CIRCUIT_BREAKER_THRESHOLD` and `BENE_CIRCUIT_BREAKER_STATE` remain
+fallbacks when no persisted override exists.
+
+## Quality checks
+
+Lizard limits are cyclomatic complexity 5, function length 50, and 5
+arguments. Semgrep configuration is selected in this order:
+
+1. the repository's `.semgrep` directory or config file;
+2. the repository's `semgrep` directory or config file;
+3. the bundled rules installed alongside the hook.
+
+Bundled rules cover Python, Rust, Scala, Go, Java, Kotlin, Haskell, TypeScript,
+JavaScript, Swift, C/C++, C#, Ruby, PHP, Lua, and Bash. Unsupported extensions
+use the default rules.

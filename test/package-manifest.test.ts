@@ -23,6 +23,7 @@ describe("package manifest", () => {
     expect(manifest.name).toBe("bene-code-quality-hook");
     expect(manifest.files).toContain("src");
     expect(manifest.pi.extensions).toEqual(["./src/bene-quality.ts"]);
+    expect(manifest.files).toContain("docs");
     expect(manifest.omp.extensions).toEqual(["./src/bene-quality.ts"]);
 
     for (const packageName of hostApiPackages) {
