@@ -16,14 +16,29 @@ configuration files by hand.
 *Dune*. David Lynch is the author's favorite cinema director, and the name also
 fits the hook's disciplined, rule-driven behavior.
 
+## Prerequisites
+
+The hook invokes `check-code-quality` after Pi or OMP completes a source-file
+write or edit. Ensure `check-code-quality`, `lizard`, and `semgrep` are
+installed and available on `PATH`:
+
+```bash
+check-code-quality --help
+lizard --version
+semgrep --version
+```
+
+The installer does not install these quality tools. Bun is required only when
+using the repository's local installer or contributor test commands.
+
 ## Install
 
 ```bash
 ./scripts/install.sh
 ```
 
-Installation requires Bun. Set `BUN_COMMAND` to the Bun executable when it is
-not available on the default `PATH`.
+Installation requires Bun for this local installer. Set `BUN_COMMAND` to the
+Bun executable when it is not available on the default `PATH`.
 
 The installer updates only the quality hook files. It does not install or modify
 notification hooks.

@@ -5,7 +5,8 @@ and OMP. Keep changes small, testable, and compatible with both hosts.
 
 ## First-time setup
 
-Install [Bun](https://bun.sh/), clone the repository, and run:
+Install [Bun](https://bun.sh/) and ensure `check-code-quality`, `lizard`, and
+`semgrep` are available on `PATH`. Then clone the repository and run:
 
 ```sh
 bun run setup
