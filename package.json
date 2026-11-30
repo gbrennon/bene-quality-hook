@@ -1,6 +1,21 @@
 {
-"name": "bene-code-quality-hook",
+  "name": "bene-code-quality-hook",
   "version": "0.1.0",
+  "keywords": ["pi-package"],
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@oh-my-pi/pi-coding-agent": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": { "optional": true },
+    "@oh-my-pi/pi-coding-agent": { "optional": true }
+  },
+  "pi": {
+    "extensions": ["./src/bene-quality.ts"]
+  },
+  "omp": {
+    "extensions": ["./src/bene-quality.ts"]
+  },
   "type": "module",
   "files": [
     "README.md",
