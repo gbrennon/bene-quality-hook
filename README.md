@@ -14,6 +14,17 @@ not available on the default `PATH`.
 The installer updates only the quality hook files. It does not install or modify
 notification hooks.
 
+For published package installation, use the host package manager:
+
+```bash
+pi install npm:bene-code-quality-hook
+omp install bene-code-quality-hook
+```
+
+The package manifest exposes `src/bene-quality.ts` to both Pi and OMP. The
+installer above remains available for replacing loose local files in the Pi
+and OMP hook directories.
+
 For manual command testing without activating the tool-result hook, run:
 
 ```bash
