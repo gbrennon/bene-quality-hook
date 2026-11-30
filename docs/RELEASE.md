@@ -18,6 +18,23 @@ Stable releases use the npm `latest` dist-tag. Release candidates use `next`.
 The publication workflow runs `bun run test:all`, including the installed
 Pi/OMP acceptance test, before publishing.
 
+## Changelog automation
+
+Merged pull requests to `main` trigger `.github/workflows/update-changelog.yml`.
+That workflow runs `orhun/git-cliff-action@v4` with the repository's
+`cliff.toml`, then opens or updates `chore/changelog/main` with the generated
+`CHANGELOG.md`. Merge that changelog pull request before preparing a release.
+
+The initial `0.1.0` changelog was generated with:
+
+```sh
+git-cliff --config cliff.toml --tag v0.1.0 --output CHANGELOG.md
+```
+
+`cliff.toml` follows the project's conventional commit categories and Ephact's
+style: release headings, `Features`, `Bug Fixes`, `Refactor`, `Documentation`,
+and other groups, with scoped entries such as `**package**: Add Pi manifest`.
+
 ## Prerequisites
 
 Configure `NPM_TOKEN` as a repository secret. Do not publish manually from a
