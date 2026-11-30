@@ -90,22 +90,39 @@ jobs:
           OUTPUT: ${{ runner.temp }}/release-notes.md
 
       - name: Create GitHub release
+        uses: actions/github-script@v7
         env:
           ASSET: ${{ steps.package.outputs.asset }}
-          GH_TOKEN: ${{ github.token }}
           PRERELEASE: ${{ steps.validate.outputs.prerelease }}
           RELEASE_NOTES: ${{ steps.git-cliff.outputs.changelog }}
           TAG: ${{ inputs.ref_name || github.ref_name }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          release_args=(
-            release create "$TAG" "$ASSET"
-            --repo "$GITHUB_REPOSITORY"
-            --title "$TAG"
-            --notes-file "$RELEASE_NOTES"
-            --verify-tag
-            --fail-on-no-commits
-          )
-          [[ "$PRERELEASE" == true ]] && release_args+=(--prerelease)
-          gh "${release_args[@]}"
+        with:
+          github-token: ${{ github.token }}
+          script: |
+            const fs = require("fs");
+            const path = require("path");
+            const { owner, repo } = context.repo;
+            const tag = process.env.TAG;
+            const releaseNotes = fs.readFileSync(process.env.RELEASE_NOTES, "utf8");
+            const release = await github.rest.repos.createRelease({
+              owner,
+              repo,
+              tag_name: tag,
+              name: tag,
+              body: releaseNotes,
+              prerelease: process.env.PRERELEASE === "true",
+              generate_release_notes: false,
+            });
+            const assetPath = process.env.ASSET;
+            const asset = fs.readFileSync(assetPath);
+            await github.rest.repos.uploadReleaseAsset({
+              owner,
+              repo,
+              release_id: release.data.id,
+              name: path.basename(assetPath),
+              data: asset,
+              headers: {
+                "content-type": "application/gzip",
+                "content-length": asset.length,
+              },
+            });
