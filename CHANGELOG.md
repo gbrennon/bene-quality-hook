@@ -1,4 +1,4 @@
-## [0.1.0] - 2026-11-30
+## [Unreleased]
 
 ### Features
 
@@ -85,3 +85,8 @@
 - **e2e**: Refresh test hash manifest
 - Move e2e guidance with test
 - Automate changelog updates
+- **ci**: Use local runner for GitHub releases
+- **ci**: Use local runner for release tags
+- **ci**: Use local runner for npm publishing
+- **ci**: Use local runner for release validation
+- **ci**: Use local runner for changelog updates

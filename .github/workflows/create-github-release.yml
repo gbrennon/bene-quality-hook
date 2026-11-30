@@ -22,7 +22,7 @@ permissions:
 jobs:
   release:
     name: Create GitHub release
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     steps:
       - name: Check out selected release
         uses: actions/checkout@v6
