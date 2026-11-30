@@ -1,1 +1,1 @@
-55514dcb9963e37159a5590436ae5bc82bb9ce334c5287aabb43b2e5dc8ab8bd  e2e/installed-hook.e2e.test.ts
+55514dcb9963e37159a5590436ae5bc82bb9ce334c5287aabb43b2e5dc8ab8bd  test/installed-hook.e2e.ts
