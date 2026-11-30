@@ -52,3 +52,30 @@ write or edit event uses the new settings; the values persist in the user config
 3. Run `bun run test:all`.
 4. Push the branch and open a pull request describing scope and validation.
 5. Keep unrelated formatting, generated files, and credentials out of commits.
+
+## Release
+
+Releases are automated through GitHub Actions and publish the npm package used
+by both Pi and OMP:
+
+1. Create a branch named `release/vX.Y.Z` (or `release/vX.Y.Z-rc.N`).
+2. Update `package.json` to the matching version and open a pull request to
+   `main`.
+3. The release validation workflow checks the version, tag availability, and
+   the repository `NPM_TOKEN` secret.
+4. Merge the release pull request. GitHub Actions creates the matching `vX.Y.Z`
+   tag.
+5. The tag workflow creates a GitHub Release with the npm tarball, while the
+   npm workflow publishes the same package. Stable releases use the `latest`
+   dist-tag; release candidates use `next`.
+
+The release workflows run the complete test gate, including the installed
+Pi/OMP acceptance test. After publication, verify both installation paths:
+
+```sh
+pi install npm:bene-code-quality-hook
+omp install bene-code-quality-hook
+```
+
+GitHub Actions requires `NPM_TOKEN` as a repository secret. Do not publish
+manually from a workstation.
