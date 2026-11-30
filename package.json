@@ -1,5 +1,5 @@
 {
-  "name": "bene-code-quality-hook",
+  "name": "@gbrennon/bene-code-quality-hook",
   "version": "0.1.0",
   "keywords": ["pi-package"],
   "peerDependencies": {

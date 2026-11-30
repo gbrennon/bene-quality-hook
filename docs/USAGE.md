@@ -21,8 +21,8 @@ repository's local installer and contributor test commands.
 ## Install the published package
 
 ```bash
-pi install npm:bene-code-quality-hook
-omp install bene-code-quality-hook
+pi install npm:@gbrennon/bene-code-quality-hook
+omp install @gbrennon/bene-code-quality-hook
 ```
 
 The package manifest exposes the shared entrypoint to both hosts.
