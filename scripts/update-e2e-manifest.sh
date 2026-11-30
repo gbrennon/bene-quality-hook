@@ -11,5 +11,5 @@ project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 manifest="$project_root/scripts/e2e-test-hashes.txt"
 (
   cd "$project_root"
-  find e2e -type f -name '*.test.ts' -print0 | sort -z | xargs -0 sha256sum
+  find test -type f -name '*.e2e.ts' -print0 | sort -z | xargs -0 sha256sum
 ) | sort >"$manifest"

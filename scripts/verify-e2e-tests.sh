@@ -14,7 +14,7 @@ actual_file="$(mktemp)"
 trap 'rm -f "$actual_file"' EXIT
 (
   cd "$project_root"
-  find e2e -type f -name '*.test.ts' -print0 | sort -z | xargs -0 sha256sum
+  find test -type f -name '*.e2e.ts' -print0 | sort -z | xargs -0 sha256sum
 ) | sort >"$actual_file"
 
 if ! diff -u "$manifest" "$actual_file"; then
