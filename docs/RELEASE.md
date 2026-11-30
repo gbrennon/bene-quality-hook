@@ -43,6 +43,6 @@ workstation.
 After publication, verify both installation paths:
 
 ```sh
-pi install npm:bene-code-quality-hook
-omp install bene-code-quality-hook
+pi install npm:@gbrennon/bene-code-quality-hook
+omp install @gbrennon/bene-code-quality-hook
 ```

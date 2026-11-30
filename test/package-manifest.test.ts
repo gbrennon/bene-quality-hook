@@ -20,7 +20,7 @@ describe("package manifest", () => {
       "@oh-my-pi/pi-coding-agent",
     ];
 
-    expect(manifest.name).toBe("bene-code-quality-hook");
+    expect(manifest.name).toBe("@gbrennon/bene-code-quality-hook");
     expect(manifest.files).toContain("src");
     expect(manifest.files).toContain("CHANGELOG.md");
     expect(manifest.files).toContain("docs");

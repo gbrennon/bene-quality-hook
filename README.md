@@ -33,8 +33,8 @@ semgrep --version
 Published package:
 
 ```bash
-pi install npm:bene-code-quality-hook
-omp install bene-code-quality-hook
+pi install npm:@gbrennon/bene-code-quality-hook
+omp install @gbrennon/bene-code-quality-hook
 ```
 
 From a checkout, `./scripts/install.sh` replaces the loose hook files for both
