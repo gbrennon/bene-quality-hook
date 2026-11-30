@@ -51,6 +51,7 @@
 - Document GitHub release and Bene usage
 - Document quality tool prerequisites
 - Split usage and release guides
+- Add initial changelog
 
 ### Testing
 
@@ -73,6 +74,7 @@
 - **release**: Create tags for merged releases
 - **release**: Publish npm release tarballs
 - **release**: Create GitHub releases
+- Generate GitHub release notes with git-cliff
 
 ### Miscellaneous Tasks
 
@@ -82,3 +84,4 @@
 - **package**: Publish package to npm
 - **e2e**: Refresh test hash manifest
 - Move e2e guidance with test
+- Automate changelog updates
