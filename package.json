@@ -20,7 +20,8 @@
   "files": [
     "README.md",
     "scripts/install.sh",
-    "src"
+    "src",
+    "docs"
   ],
   "scripts": {
     "setup": "bash scripts/setup.sh",
