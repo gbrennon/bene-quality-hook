@@ -14,7 +14,7 @@ afterEach(async () => {
 });
 
   test("passes quality limits and fallback Semgrep rules to the checker", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     const fallbackRules = join(directory, "hook-rules");
     const calls: Array<{ command: string; args: string[]; options: { cwd: string } }> = [];
@@ -64,7 +64,7 @@ afterEach(async () => {
   });
 
   test("passes configured quality limits to the checker", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     const fallbackRules = join(directory, "hook-rules");
     const calls: string[][] = [];
@@ -113,7 +113,7 @@ afterEach(async () => {
   });
 
   test("passes repository .semgrep rules before fallback rules", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     const repositoryRules = join(directory, ".semgrep");
     await mkdir(repositoryRules);
@@ -142,7 +142,7 @@ afterEach(async () => {
   });
 
   test("passes repository semgrep rules before fallback rules", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "code-quality-hook-"));
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     const repositoryRules = join(directory, "semgrep");
     await mkdir(repositoryRules);

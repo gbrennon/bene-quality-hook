@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-c-no-shell-command-execution
+  - id: bene-c-no-shell-command-execution
     languages:
       - c
       - cpp

@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-rust-no-shell-command-execution
+  - id: bene-rust-no-shell-command-execution
     languages:
       - rust
     severity: ERROR

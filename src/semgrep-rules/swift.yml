@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-swift-no-unsafe-bit-casts
+  - id: bene-swift-no-unsafe-bit-casts
     languages:
       - swift
     severity: ERROR

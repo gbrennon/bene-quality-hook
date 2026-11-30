@@ -23,7 +23,7 @@ async function createStore(): Promise<{
   configPath: string;
   store: QualitySettingsStore;
 }> {
-  const directory = await mkdtemp(join(tmpdir(), "code-quality-settings-"));
+  const directory = await mkdtemp(join(tmpdir(), "bene-quality-settings-"));
   temporaryDirectories.push(directory);
   const configPath = join(directory, "config", "code-quality-hook.json");
   return { directory, configPath, store: new QualitySettingsStore({ configPath }) };
@@ -38,6 +38,20 @@ function restoreEnvironment(name: string, previousValue: string | undefined): vo
 }
 
 describe("QualitySettingsStore", () => {
+  test.serial("uses the Bene config namespace by default", async () => {
+    const previousConfigHome = process.env.XDG_CONFIG_HOME;
+    const directory = await mkdtemp(join(tmpdir(), "bene-config-home-"));
+    temporaryDirectories.push(directory);
+    try {
+      process.env.XDG_CONFIG_HOME = directory;
+      const store = new QualitySettingsStore();
+
+      expect(store.getConfigPath()).toBe(join(directory, "bene", "code-quality-hook.json"));
+    } finally {
+      restoreEnvironment("XDG_CONFIG_HOME", previousConfigHome);
+    }
+  });
+
   test("uses resolved defaults when the config file is missing", async () => {
     const { configPath, store } = await createStore();
 
@@ -148,14 +162,14 @@ describe("QualitySettingsStore", () => {
   });
 
   test.serial("resets overrides to environment and default fallback without changing env", async () => {
-    const previousThreshold = process.env.AI_TOOLKIT_CIRCUIT_BREAKER_THRESHOLD;
-    const previousStatePath = process.env.AI_TOOLKIT_CIRCUIT_BREAKER_STATE;
+    const previousThreshold = process.env.BENE_CIRCUIT_BREAKER_THRESHOLD;
+    const previousStatePath = process.env.BENE_CIRCUIT_BREAKER_STATE;
     const { configPath, store } = await createStore();
     const environmentStatePath = "/tmp/environment state.json";
 
     try {
-      process.env.AI_TOOLKIT_CIRCUIT_BREAKER_THRESHOLD = "7";
-      process.env.AI_TOOLKIT_CIRCUIT_BREAKER_STATE = environmentStatePath;
+      process.env.BENE_CIRCUIT_BREAKER_THRESHOLD = "7";
+      process.env.BENE_CIRCUIT_BREAKER_STATE = environmentStatePath;
       store.saveSetting("circuit-breaker-threshold", "9");
       store.saveSetting("circuit-breaker-state-path", "/tmp/persisted state.json");
       store.saveSetting("max-arguments", "8");
@@ -179,12 +193,12 @@ describe("QualitySettingsStore", () => {
       });
       expect(existsSync(configPath)).toBe(false);
 
-      delete process.env.AI_TOOLKIT_CIRCUIT_BREAKER_THRESHOLD;
-      delete process.env.AI_TOOLKIT_CIRCUIT_BREAKER_STATE;
+      delete process.env.BENE_CIRCUIT_BREAKER_THRESHOLD;
+      delete process.env.BENE_CIRCUIT_BREAKER_STATE;
       expect(store.load()).toEqual(DEFAULT_QUALITY_SETTINGS);
     } finally {
-      restoreEnvironment("AI_TOOLKIT_CIRCUIT_BREAKER_THRESHOLD", previousThreshold);
-      restoreEnvironment("AI_TOOLKIT_CIRCUIT_BREAKER_STATE", previousStatePath);
+      restoreEnvironment("BENE_CIRCUIT_BREAKER_THRESHOLD", previousThreshold);
+      restoreEnvironment("BENE_CIRCUIT_BREAKER_STATE", previousStatePath);
     }
   });
 });

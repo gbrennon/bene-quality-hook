@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-php-no-dynamic-code-execution
+  - id: bene-php-no-dynamic-code-execution
     languages:
       - php
     severity: ERROR

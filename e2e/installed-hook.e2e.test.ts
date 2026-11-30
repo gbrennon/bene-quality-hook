@@ -46,9 +46,9 @@ afterEach(async () => {
   await Promise.all(temporaryHomes.splice(0).map((home) => rm(home, { recursive: true })));
 });
 
-describe("installed code-quality hook", () => {
+describe("installed Bene quality hook", () => {
   test("updates both installed hosts before the next Rust write", async () => {
-    const home = await mkdtemp(join(tmpdir(), "code-quality-hook-e2e-"));
+    const home = await mkdtemp(join(tmpdir(), "bene-quality-hook-e2e-"));
     temporaryHomes.push(home);
     const installer = Bun.spawn(["bash", join(projectRoot, "scripts/install.sh")], {
       cwd: projectRoot,
@@ -62,13 +62,13 @@ describe("installed code-quality hook", () => {
       join(home, ".pi", "agent", "extensions"),
       join(home, ".omp", "agent", "hooks", "post"),
     ]) {
-      const module = await import(pathToFileURL(join(destination, "ai-toolkit-quality.ts")).href);
+      const module = await import(pathToFileURL(join(destination, "bene-quality.ts")).href);
       const host = createInstalledHost();
       module.default(host);
-      expect(host.commands.has("code-quality")).toBe(true);
+      expect(host.commands.has("bene")).toBe(true);
       expect(host.handlers.has("tool_result")).toBe(true);
 
-      await host.commands.get("code-quality")!.handler("set max-complexity 9", {
+      await host.commands.get("bene")!.handler("set max-complexity 9", {
         ui: host.ui,
       });
       await host.handlers.get("tool_result")!({

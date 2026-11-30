@@ -114,7 +114,7 @@ function settingValue(key: QualitySettingKey, settings: QualitySettings): number
 
 function formatSettings(settings: QualitySettings, configPath: string): string {
   return [
-    `Code-quality settings (${configPath})`,
+    `Bene quality settings (${configPath})`,
     `max-complexity=${settings.maxComplexity}`,
     `max-function-length=${settings.maxFunctionLength}`,
     `max-arguments=${settings.maxArguments}`,
@@ -150,7 +150,7 @@ async function showSettings(
     (_tui, _theme, _keybindings, done) => ({
       render(width: number): string[] {
         const lines = [
-          status ? "Code-quality settings" : "Code-quality settings (read-only)",
+          status ? "Bene quality settings" : "Bene quality settings (read-only)",
           ...(status ? ["", status] : []),
           "",
           ...settingMenuOptions(settings),
@@ -196,7 +196,7 @@ function parseCommand(args: string): QualityCommand {
   if (setMatch) {
     const rawKey = setMatch[1];
     if (!rawKey || !isQualitySettingKey(rawKey)) {
-      throw new Error(`Unknown code-quality setting: ${rawKey || "(missing key)"}`);
+      throw new Error(`Unknown Bene quality setting: ${rawKey || "(missing key)"}`);
     }
     const value = setMatch[2]?.trim() ?? "";
     if (rawKey !== "circuit-breaker-state-path" && /\s/.test(value)) {
@@ -211,13 +211,13 @@ function parseCommand(args: string): QualityCommand {
     const rawKey = resetMatch[1]?.trim() ?? "";
     if (!rawKey) return { kind: "reset" };
     if (/\s/.test(rawKey) || !isQualitySettingKey(rawKey)) {
-      throw new Error(`Unknown code-quality setting: ${rawKey}`);
+      throw new Error(`Unknown Bene quality setting: ${rawKey}`);
     }
     return { kind: "reset", key: rawKey };
   }
 
   throw new Error(
-    "Usage: /code-quality [show|menu|set <key> <value>|reset [<key>]]",
+    "Usage: /bene [show|menu|set <key> <value>|reset [<key>]]",
   );
 }
 
@@ -231,7 +231,7 @@ async function applyReset(
   service.updateSettings(settings);
   const status = key
     ? `Reset ${key}`
-    : "Reset all code-quality settings";
+    : "Reset all Bene quality settings";
   await showSettings(context, settingsStore, status);
 }
 
@@ -246,7 +246,7 @@ async function handleMenu(
     return;
   }
 
-  const action = await select("Code-quality settings", MENU_ACTIONS);
+  const action = await select("Bene quality settings", MENU_ACTIONS);
   if (!action) return;
   if (action === "Show current settings") {
     await showSettings(context, settingsStore);
@@ -312,14 +312,14 @@ async function handleCommand(
   await applyReset(context, settingsStore, service, command.key);
 }
 
-export default function qualityHook(
+export function registerBeneCommand(
   pi: ExtensionAPI,
   settingsStore = new QualitySettingsStore(),
-): void {
+): QualityHookService {
   const settings = settingsStore.load();
   const service = new QualityHookService({ settings });
-  pi.registerCommand("code-quality", {
-    description: "Inspect or change code-quality hook settings",
+  pi.registerCommand("bene", {
+    description: "Inspect or change Bene quality hook settings",
     getArgumentCompletions,
     handler: async (args, context) => {
       try {
@@ -329,5 +329,13 @@ export default function qualityHook(
       }
     },
   });
+  return service;
+}
+
+export default function qualityHook(
+  pi: ExtensionAPI,
+  settingsStore = new QualitySettingsStore(),
+): void {
+  const service = registerBeneCommand(pi, settingsStore);
   pi.on("tool_result", (event, context) => service.processToolResultEvent(pi, event, context));
 }

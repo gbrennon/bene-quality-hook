@@ -1,5 +1,5 @@
 rules:
-  - id: ai-toolkit-haskell-no-shell-command-execution
+  - id: bene-haskell-no-shell-command-execution
     languages:
       - generic
     severity: ERROR
