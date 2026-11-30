@@ -2,6 +2,20 @@
 
 This project installs the shared Bene quality hook for Pi and OMP.
 
+## What it does
+
+Bene is a shared quality hook for Pi and OMP. It observes completed tool
+results, runs `check-code-quality` for modified source files, and applies the
+configured Lizard and Semgrep rules before the next write or edit continues.
+The `/bene` command lets you inspect and change those settings without editing
+configuration files by hand.
+
+## Why Bene
+
+“Bene” is a short reference to the Bene Gesserit in David Lynch's 1984 film
+*Dune*. David Lynch is the author's favorite cinema director, and the name also
+fits the hook's disciplined, rule-driven behavior.
+
 ## Install
 
 ```bash
