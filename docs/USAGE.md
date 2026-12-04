@@ -1,22 +1,32 @@
 # Usage
 
 Bene is a shared quality hook for Pi and OMP. It observes completed tool
-results and runs `check-code-quality` for modified source files before the next
+results and runs Lizard and Semgrep for modified source files before the next
 write or edit continues.
 
 ## Prerequisites
 
-Ensure `check-code-quality`, `lizard`, and `semgrep` are installed and available
-on `PATH`:
+The hook requires `lizard` and `semgrep` on `PATH`. It detects missing commands
+but never installs them automatically. If either is missing, Bene explains what
+to install and leaves quality enforcement disabled.
+Python 3 with pip is needed for the manual Lizard and Semgrep setup. Bun is
+required only for the repository's local installer and contributor test
+commands.
+For manual diagnostics, verify the required commands with:
 
 ```bash
-check-code-quality --help
 lizard --version
 semgrep --version
 ```
 
-The installers do not install these quality tools. Bun is required only for the
-repository's local installer and contributor test commands.
+Manual Lizard and Semgrep setup:
+
+```bash
+python3 -m pip install --user lizard
+python3 -m pip install --user semgrep
+```
+
+Ensure Python's user-bin directory is on `PATH` after installation.
 
 ## Install the published package
 

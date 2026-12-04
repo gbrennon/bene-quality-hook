@@ -61,33 +61,41 @@ export class QualityHookService {
     }
 
     const semgrepConfig = resolveSemgrepConfig(context.cwd, path, this.semgrepRulesPath);
-    const result = await api.exec(
-      "check-code-quality",
+    const checks = await Promise.all(
       [
-        "-C",
-        String(this.settings.maxComplexity),
-        "-L",
-        String(this.settings.maxFunctionLength),
-        "-a",
-        String(this.settings.maxArguments),
-        "--semgrep-config",
-        semgrepConfig,
-        path,
-      ],
-      { cwd: context.cwd },
+        {
+          command: "lizard",
+          args: ["-C", String(this.settings.maxComplexity), "-L", String(this.settings.maxFunctionLength), "-a", String(this.settings.maxArguments), path],
+        },
+        {
+          command: "semgrep",
+          args: ["--config", semgrepConfig, path],
+        },
+      ].map(async ({ command, args }) => ({
+        command,
+        result: await api.exec(command, args, { cwd: context.cwd }),
+      })),
     );
-    if (result.code === 0) {
+    const failures = checks.filter(({ result }) => result.code !== 0);
+    if (failures.length === 0) {
       this.breaker.resetCircuitBreakerFailures(session, context.cwd, path);
       return;
     }
 
-    const failures = this.breaker.recordCircuitBreakerFailure(session, context.cwd, path);
+    const failureText = failures
+      .map(({ command, result }) => `${command} failed:\n${result.stderr || result.stdout}`)
+      .join("\n");
+    const recordedFailures = this.breaker.recordCircuitBreakerFailure(
+      session,
+      context.cwd,
+      path,
+    );
     const terminal = this.breaker.checkCircuitBreakerIsOpen(session, context.cwd, path)
-      ? `\n${this.breaker.formatCircuitBreakerOpenPayload(session, context.cwd, path, failures)}`
+      ? `\n${this.breaker.formatCircuitBreakerOpenPayload(session, context.cwd, path, recordedFailures)}`
       : "";
     return this.appendDiagnosticText(
       event,
-      `Code quality check failed:\n${result.stderr || result.stdout}${terminal}`,
+      `Code quality check failed:\n${failureText}${terminal}`,
     );
   }
 

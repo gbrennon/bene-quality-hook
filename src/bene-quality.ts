@@ -1,5 +1,15 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type {
+  ExtensionAPI,
+  ToolResultEvent as PiToolResultEvent,
+  ToolResultEventResult,
+} from "@earendil-works/pi-coding-agent";
+import type { ToolResultEvent as QualityToolResultEvent } from "./tool-result-event.ts";
 import { QualityHookService } from "./quality-hook-service.ts";
+import {
+  findMissingQualityTools,
+  formatMissingQualityToolsMessage,
+  type QualityToolAvailabilityOptions,
+} from "./quality-tool-availability.ts";
 import {
   isQualitySettingKey,
   QualitySettingsStore,
@@ -95,6 +105,27 @@ const SETTING_COMPLETIONS: CompletionItem[] = RESET_OPTIONS.map((key) => ({
 
 function notify(context: NotificationContext, message: string, type: "info" | "error"): void {
   context.ui?.notify?.(message, type);
+}
+function notifyStartup(
+  pi: ExtensionAPI,
+  message: string,
+  type: "info" | "error",
+): void {
+  if (typeof pi !== "object" || pi === null || !("ui" in pi)) {
+    console.error(message);
+    return;
+  }
+  const ui = pi.ui;
+  if (
+    typeof ui !== "object" ||
+    ui === null ||
+    !("notify" in ui) ||
+    typeof ui.notify !== "function"
+  ) {
+    console.error(message);
+    return;
+  }
+  ui.notify(message, type);
 }
 
 function settingValue(key: QualitySettingKey, settings: QualitySettings): number | string {
@@ -331,11 +362,48 @@ export function registerBeneCommand(
   });
   return service;
 }
+function toQualityToolResultEvent(event: PiToolResultEvent): QualityToolResultEvent {
+  return {
+    isError: event.isError,
+    toolName: event.toolName,
+    input: event.input,
+    content: event.content.map((content) => ({
+      type: content.type,
+      ...("text" in content ? { text: content.text } : {}),
+    })),
+  };
+}
+
+function toPiToolResultResult(
+  event: PiToolResultEvent,
+  result: { content: Array<{ type: string; text?: string }> } | undefined,
+): ToolResultEventResult | undefined {
+  if (!result) return;
+  const diagnostic = result.content[result.content.length - 1];
+  if (!diagnostic || diagnostic.type !== "text" || diagnostic.text === undefined) return;
+  return {
+    content: [...event.content, { type: "text", text: diagnostic.text }],
+  };
+}
 
 export default function qualityHook(
   pi: ExtensionAPI,
   settingsStore = new QualitySettingsStore(),
+  findMissingTools: (options?: QualityToolAvailabilityOptions) => string[] =
+    findMissingQualityTools,
 ): void {
+  const missingTools = findMissingTools();
   const service = registerBeneCommand(pi, settingsStore);
-  pi.on("tool_result", (event, context) => service.processToolResultEvent(pi, event, context));
+  if (missingTools.length > 0) {
+    notifyStartup(pi, formatMissingQualityToolsMessage(missingTools), "error");
+    return;
+  }
+  pi.on("tool_result", async (event, context) => {
+    const result = await service.processToolResultEvent(
+      pi,
+      toQualityToolResultEvent(event),
+      { cwd: context.cwd },
+    );
+    return toPiToolResultResult(event, result);
+  });
 }
