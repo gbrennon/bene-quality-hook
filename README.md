@@ -53,6 +53,12 @@ quality-check details.
 
 ## Development and releases
 
-Run `bun run test:all` before opening a pull request. See
+Run `bun run test:all` before opening a pull request. Codeberg is the
+authoritative repository and runs the workflows in `.forgejo/workflows/`.
+Codeberg Actions must be enabled for the repository and require a registered
+runner labeled `codeberg-small` or `codeberg-medium`.
+
+Release workflows create the Codeberg release, publish the npm package, and
+create the mirrored GitHub release using the `GH_RELEASE_TOKEN` secret. See
 [Contributing](CONTRIBUTING.md) for development conventions and
-[Release](docs/RELEASE.md) for the GitHub release process.
+[Usage](docs/USAGE.md) for release configuration.

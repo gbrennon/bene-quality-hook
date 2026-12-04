@@ -56,6 +56,6 @@ write or edit event uses the new settings; the values persist in the user config
 
 ## Release
 
-See [docs/RELEASE.md](docs/RELEASE.md) for the GitHub release process,
-including versioning, tagging, npm publication, and post-release installation
-checks.
+See [docs/RELEASE.md](docs/RELEASE.md) for the Codeberg Actions release
+process, including versioning, tagging, npm publication, mirrored GitHub
+releases, and post-release installation checks.
