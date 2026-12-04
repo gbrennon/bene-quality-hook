@@ -1,0 +1,31 @@
+name: Generate release notes
+description: Generate release notes from the tag history
+inputs:
+  ref-name:
+    description: Current release tag
+    required: true
+outputs:
+  path:
+    description: Path to the release notes file
+    value: ${{ steps.notes.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - name: Install git-cliff
+      shell: bash
+      run: scripts/ensure-git-cliff.sh
+    - name: Generate release notes
+      id: notes
+      shell: bash
+      env:
+        REF_NAME: ${{ inputs.ref-name }}
+      run: |
+        set -euo pipefail
+
+        notes_path="$RUNNER_TEMP/bene-quality-hook-release-notes.md"
+        scripts/release-notes.sh "$REF_NAME" "$notes_path"
+        if [[ ! -s "$notes_path" ]]; then
+          printf 'Release notes are empty\n' >&2
+          exit 1
+        fi
+        printf 'path=%s\n' "$notes_path" >> "$GITHUB_OUTPUT"
