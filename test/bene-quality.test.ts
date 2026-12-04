@@ -5,6 +5,7 @@ import { join } from "node:path";
 import qualityHook, * as qualityHookEntrypoint from "../src/bene-quality.ts";
 import { checkSourceCodePath } from "../src/check-source-code-path.ts";
 import { QualitySettingsStore } from "../src/quality-settings.ts";
+import { findMissingQualityTools } from "../src/quality-tool-availability.ts";
 
 type Notification = {
   message: string;
@@ -62,6 +63,7 @@ type FakeExtensionHost = {
   editorPrefills: string[];
   selectOptions: string[][];
   customPanels: string[][];
+  startupNotifications: Notification[];
 };
 
 const temporaryDirectories: string[] = [];
@@ -81,10 +83,16 @@ function createFakeExtensionHost(): FakeExtensionHost {
   const editorPrefills: string[] = [];
   const selectOptions: string[][] = [];
   const customPanels: string[][] = [];
+  const startupNotifications: Notification[] = [];
   const api = {
     exec: async (command: string, args: string[], options: { cwd: string }) => {
       calls.push({ command, args, options });
       return { code: 0, stdout: "", stderr: "" };
+    },
+    ui: {
+      notify: (message: string, type: Notification["type"] = "info") => {
+        startupNotifications.push({ message, type });
+      },
     },
     on: (event: string, handler: unknown) => {
       actions.push(`on:${event}`);
@@ -105,6 +113,7 @@ function createFakeExtensionHost(): FakeExtensionHost {
     editorPrefills,
     selectOptions,
     customPanels,
+    startupNotifications,
   };
 }
 
@@ -112,6 +121,12 @@ function commandFor(host: FakeExtensionHost): CommandRegistration {
   const command = host.commands.get("bene");
   if (!command) throw new Error("bene command was not registered");
   return command;
+}
+function registerTestHook(
+  host: FakeExtensionHost,
+  settingsStore?: QualitySettingsStore,
+): void {
+  qualityHook(host.api, settingsStore, () => []);
 }
 
 
@@ -177,6 +192,32 @@ describe("bene-quality", () => {
   test("exports the hook registration function", () => {
     expect(typeof qualityHook).toBe("function");
   });
+  test("keeps settings available but skips quality enforcement when tools are missing", () => {
+    const host = createFakeExtensionHost();
+    qualityHook(host.api, undefined, () => [
+      "lizard",
+      "semgrep",
+    ]);
+
+    expect(host.actions).toEqual(["registerCommand:bene"]);
+    expect(host.handlers.has("tool_result")).toBe(false);
+    expect(host.startupNotifications).toHaveLength(1);
+    expect(host.startupNotifications[0]).toMatchObject({ type: "error" });
+    expect(host.startupNotifications[0]?.message).toContain(
+      "python3 -m pip install --user lizard",
+    );
+    expect(host.startupNotifications[0]?.message).toContain(
+      "python3 -m pip install --user semgrep",
+    );
+  });
+
+  test("registers quality enforcement when all tools are available", () => {
+    const host = createFakeExtensionHost();
+    qualityHook(host.api, undefined, () => []);
+
+    expect(host.actions).toEqual(["registerCommand:bene", "on:tool_result"]);
+    expect(host.startupNotifications).toHaveLength(0);
+  });
 
   test("re-exports the source predicate", () => {
     expect(qualityHookEntrypoint.checkSourceCodePath).toBe(checkSourceCodePath);
@@ -188,7 +229,7 @@ describe("bene-quality", () => {
     temporaryDirectories.push(directory);
     const configPath = join(directory, "settings", "code-quality-hook.json");
     const host = createFakeExtensionHost();
-    qualityHook(host.api, new QualitySettingsStore({ configPath }));
+    registerTestHook(host, new QualitySettingsStore({ configPath }));
 
     expect(host.actions).toEqual(["registerCommand:bene", "on:tool_result"]);
     expect(commandFor(host).description).toBe(
@@ -207,8 +248,8 @@ describe("bene-quality", () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
-    qualityHook(
-      host.api,
+    registerTestHook(
+      host,
       new QualitySettingsStore({
         configPath: join(directory, "settings", "code-quality-hook.json"),
       }),
@@ -230,8 +271,8 @@ describe("bene-quality", () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
-    qualityHook(
-      host.api,
+    registerTestHook(
+      host,
       new QualitySettingsStore({
         configPath: join(directory, "settings", "code-quality-hook.json"),
       }),
@@ -257,8 +298,8 @@ describe("bene-quality", () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
-    qualityHook(
-      host.api,
+    registerTestHook(
+      host,
       new QualitySettingsStore({
         configPath: join(directory, "settings", "code-quality-hook.json"),
       }),
@@ -282,8 +323,8 @@ describe("bene-quality", () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
-    qualityHook(
-      host.api,
+    registerTestHook(
+      host,
       new QualitySettingsStore({
         configPath: join(directory, "settings", "code-quality-hook.json"),
       }),
@@ -292,9 +333,12 @@ describe("bene-quality", () => {
     await commandFor(host).handler("set max-complexity 9", menuContext(host, "", undefined));
     await dispatchWrite(host, directory);
 
-    expect(host.calls).toHaveLength(1);
-    expect(host.calls[0]?.command).toBe("check-code-quality");
+    expect(host.calls).toHaveLength(2);
+    expect(host.calls[0]?.command).toBe("lizard");
     expect(host.calls[0]?.args.slice(0, 2)).toEqual(["-C", "9"]);
+    expect(host.calls[1]?.command).toBe("semgrep");
+    expect(host.calls[1]?.args[0]).toBe("--config");
+    expect(host.calls[1]?.args[host.calls[1].args.length - 1]).toBe("src/main.py");
     expect(host.customPanels[0]).toEqual(
       expect.arrayContaining(["Set max-complexity=9", "max-complexity=9"]),
     );
@@ -307,7 +351,7 @@ describe("bene-quality", () => {
     const configPath = join(directory, "settings", "code-quality-hook.json");
     const store = new QualitySettingsStore({ configPath });
     const host = createFakeExtensionHost();
-    qualityHook(host.api, store);
+    registerTestHook(host, store);
 
     await commandFor(host).handler("set max-complexity 0", commandContext(host));
     await dispatchWrite(host, directory);
@@ -321,8 +365,8 @@ describe("bene-quality", () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
     const host = createFakeExtensionHost();
-    qualityHook(
-      host.api,
+    registerTestHook(
+      host,
       new QualitySettingsStore({
         configPath: join(directory, "settings", "code-quality-hook.json"),
       }),
@@ -340,5 +384,27 @@ describe("bene-quality", () => {
     expect(host.customPanels[2]).toEqual(
       expect.arrayContaining(["max-complexity=5"]),
     );
+  });
+  test("reports no missing tools when all prerequisites are available", () => {
+    const installed = new Set(["lizard", "semgrep"]);
+
+    expect(findMissingQualityTools({
+      which: (command) => installed.has(command) ? `/bin/${command}` : null,
+    })).toEqual([]);
+  });
+
+  test("reports all missing tools in startup order", () => {
+    expect(findMissingQualityTools({ which: () => null })).toEqual([
+      "lizard",
+      "semgrep",
+    ]);
+  });
+
+  test("checks each prerequisite independently", () => {
+    const installed = new Set(["lizard"]);
+
+    expect(findMissingQualityTools({
+      which: (command) => installed.has(command) ? `/bin/${command}` : null,
+    })).toEqual(["semgrep"]);
   });
 });

@@ -78,11 +78,14 @@ describe("installed Bene quality hook", () => {
         content: [],
       }, { cwd: projectRoot, sessionId: "e2e-session" });
 
-      expect(host.execCalls).toHaveLength(1);
+      expect(host.execCalls).toHaveLength(2);
       expect(host.execCalls[0]).toMatchObject({
-        command: "check-code-quality",
+        command: "lizard",
         args: expect.arrayContaining(["-C", "9", "src/main.rs"]),
       });
+      expect(host.execCalls[1]?.command).toBe("semgrep");
+      expect(host.execCalls[1]?.args[0]).toBe("--config");
+      expect(host.execCalls[1]?.args[host.execCalls[1].args.length - 1]).toBe("src/main.rs");
     }
   });
 });

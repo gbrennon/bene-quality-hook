@@ -13,7 +13,7 @@ afterEach(async () => {
   );
 });
 
-  test("passes quality limits and fallback Semgrep rules to the checker", async () => {
+  test("runs configured Lizard and Semgrep checks", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     const fallbackRules = join(directory, "hook-rules");
@@ -46,18 +46,13 @@ afterEach(async () => {
     expect(result?.content.at(-1)?.text).toContain("quality failure");
     expect(calls).toEqual([
       {
-        command: "check-code-quality",
-        args: [
-          "-C",
-          "5",
-          "-L",
-          "50",
-          "-a",
-          "5",
-          "--semgrep-config",
-          join(fallbackRules, "python.yml"),
-          "src/main.py",
-        ],
+        command: "lizard",
+        args: ["-C", "5", "-L", "50", "-a", "5", "src/main.py"],
+        options: { cwd: directory },
+      },
+      {
+        command: "semgrep",
+        args: ["--config", join(fallbackRules, "python.yml"), "src/main.py"],
         options: { cwd: directory },
       },
     ]);
@@ -98,17 +93,8 @@ afterEach(async () => {
     );
 
     expect(calls).toEqual([
-      [
-        "-C",
-        "9",
-        "-L",
-        "77",
-        "-a",
-        "2",
-        "--semgrep-config",
-        join(fallbackRules, "python.yml"),
-        "src/main.py",
-      ],
+      ["-C", "9", "-L", "77", "-a", "2", "src/main.py"],
+      ["--config", join(fallbackRules, "python.yml"), "src/main.py"],
     ]);
   });
 
@@ -137,8 +123,8 @@ afterEach(async () => {
 
     await service.processToolResultEvent(api, event, { cwd: directory });
 
-    expect(calls[0]).toContain(repositoryRules);
-    expect(calls[0]).not.toContain(join(directory, "hook-rules"));
+    expect(calls[1]).toContain(repositoryRules);
+    expect(calls[1]).not.toContain(join(directory, "hook-rules"));
   });
 
   test("passes repository semgrep rules before fallback rules", async () => {
@@ -166,6 +152,6 @@ afterEach(async () => {
 
     await service.processToolResultEvent(api, event, { cwd: directory });
 
-    expect(calls[0]).toContain(repositoryRules);
-    expect(calls[0]).not.toContain(join(directory, "hook-rules"));
+    expect(calls[1]).toContain(repositoryRules);
+    expect(calls[1]).not.toContain(join(directory, "hook-rules"));
   });

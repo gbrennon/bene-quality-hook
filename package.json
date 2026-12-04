@@ -1,20 +1,30 @@
 {
   "name": "@gbrennon/bene-code-quality-hook",
   "version": "0.1.0",
-  "keywords": ["pi-package"],
+  "keywords": [
+    "pi-package"
+  ],
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
     "@oh-my-pi/pi-coding-agent": "*"
   },
   "peerDependenciesMeta": {
-    "@earendil-works/pi-coding-agent": { "optional": true },
-    "@oh-my-pi/pi-coding-agent": { "optional": true }
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "@oh-my-pi/pi-coding-agent": {
+      "optional": true
+    }
   },
   "pi": {
-    "extensions": ["./src/bene-quality.ts"]
+    "extensions": [
+      "./src/bene-quality.ts"
+    ]
   },
   "omp": {
-    "extensions": ["./src/bene-quality.ts"]
+    "extensions": [
+      "./src/bene-quality.ts"
+    ]
   },
   "type": "module",
   "files": [
@@ -31,5 +41,11 @@
     "test:e2e": "bash scripts/run-e2e.sh",
     "test:all": "bun run test:unit && bun run test:e2e",
     "hooks:install": "lefthook install --force"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
