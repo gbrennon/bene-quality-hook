@@ -1,0 +1,6 @@
+self-hosted-runner:
+  labels:
+    - codeberg-tiny
+    - codeberg-small
+    - codeberg-medium
+config-variables: []
