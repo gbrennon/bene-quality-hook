@@ -54,12 +54,10 @@ runs:
         api_url="${API_URL%/}"
         endpoint="$api_url/repos/$REPOSITORY/releases"
         payload_file="$RUNNER_TEMP/release-payload.json"
-        body="$(cat "$NOTES" && printf '%s' '__BENE_RELEASE_NOTES_END__')"
-        body="${body%__BENE_RELEASE_NOTES_END__}"
         jq -n \
           --arg tag "$TAG" \
           --arg name "$TAG" \
-          --arg body "$body" \
+          --rawfile body "$NOTES" \
           --arg target_commitish "$TARGET_COMMITISH" \
           --argjson prerelease "$PRERELEASE" \
           '{tag_name: $tag, name: $name, body: $body, prerelease: $prerelease} + (if $target_commitish == "" then {} else {target_commitish: $target_commitish} end)' \
