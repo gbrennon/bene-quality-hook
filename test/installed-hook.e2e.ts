@@ -64,7 +64,7 @@ describe("installed Bene quality hook", () => {
     ]) {
       const module = await import(pathToFileURL(join(destination, "bene-quality.ts")).href);
       const host = createInstalledHost();
-      module.default(host);
+      module.default(host, undefined, () => []);
       expect(host.commands.has("bene")).toBe(true);
       expect(host.handlers.has("tool_result")).toBe(true);
 
