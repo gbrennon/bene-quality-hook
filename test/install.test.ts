@@ -85,7 +85,7 @@ async function installNormalMode(): Promise<void> {
       );
       expect(typeof installedModule.default).toBe("function");
       const host = createInstalledExtensionAPI();
-      installedModule.default(host);
+      installedModule.default(host, undefined, () => []);
       expect(host.commands.has("bene")).toBe(true);
       expect(host.handlers.has("tool_result")).toBe(true);
     }
