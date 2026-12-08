@@ -106,3 +106,18 @@ arguments. Semgrep configuration is selected in this order:
 Bundled rules cover Python, Rust, Scala, Go, Java, Kotlin, Haskell, TypeScript,
 JavaScript, Swift, C/C++, C#, Ruby, PHP, Lua, and Bash. Unsupported extensions
 use the default rules.
+
+## Codeberg Actions
+
+Codeberg is the authoritative repository and runs CI and release automation
+from `.forgejo/workflows/`. Enable Actions in the repository settings and
+register a Forgejo Runner with the `codeberg-small` or `codeberg-medium` label.
+
+Configure these repository secrets before releasing:
+
+- `NPM_TOKEN` for npm publication.
+- `GH_RELEASE_TOKEN` for creating and uploading the mirrored GitHub release.
+
+Forgejo creates the Codeberg release with its automatic `github.token`, then
+uses `GH_RELEASE_TOKEN` for the GitHub API. The mirrored GitHub repository does
+not need its own workflow files.

@@ -1,0 +1,37 @@
+name: Upload Forge release asset
+description: Upload a release asset through a Forge-compatible API
+inputs:
+  upload-url:
+    description: Release asset upload endpoint
+    required: true
+  token:
+    description: API token
+    required: true
+  auth-scheme:
+    description: Authorization scheme, such as token or bearer
+    required: true
+  asset:
+    description: Asset file path
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        UPLOAD_URL: ${{ inputs.upload-url }}
+        TOKEN: ${{ inputs.token }}
+        AUTH_SCHEME: ${{ inputs.auth-scheme }}
+        ASSET: ${{ inputs.asset }}
+      run: |
+        set -euo pipefail
+        [[ -f "$ASSET" ]] || { printf 'Release asset does not exist: %s\n' "$ASSET" >&2; exit 1; }
+        name="$(basename "$ASSET")"
+        encoded_name="$(jq -rn --arg name "$name" '$name | @uri')"
+        curl --fail-with-body --silent --show-error --location \
+          --request POST \
+          --header "Accept: application/json" \
+          --header "Content-Type: application/octet-stream" \
+          --header "Authorization: $AUTH_SCHEME $TOKEN" \
+          --data-binary "@$ASSET" \
+          "$UPLOAD_URL?name=$encoded_name" \
+          > "$RUNNER_TEMP/upload-response.json"

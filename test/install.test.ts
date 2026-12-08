@@ -1,9 +1,8 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-const temporaryDirectories: string[] = [];
 const projectRoot = resolve(import.meta.dir, "..");
 const installerPath = join(projectRoot, "scripts/install.sh");
 const staleEntrypointName = ["ai", "toolkit", "quality.ts"].join("-");
@@ -46,97 +45,102 @@ async function installedRuleFiles(destination: string): Promise<string[]> {
 }
 
 
-afterEach(async () => {
-  await Promise.all(
-    temporaryDirectories.splice(0).map((directory) => rm(directory, { recursive: true })),
-  );
-});
 
 async function installNormalMode(): Promise<void> {
   const home = await mkdtemp(join(tmpdir(), "bene-quality-hook-home-"));
-  temporaryDirectories.push(home);
-  const destinations = [
-    join(home, ".pi", "agent", "extensions"),
-    join(home, ".omp", "agent", "hooks", "post"),
-  ];
-  await Promise.all(
-    destinations.map(async (destination) => {
-      await mkdir(destination, { recursive: true });
-      await writeFile(join(destination, "quality-hook-service.ts"), "export default {};\n");
-      await writeFile(
-        join(destination, staleEntrypointName),
-        "export default {};\n",
+  try {
+    const destinations = [
+      join(home, ".pi", "agent", "extensions"),
+      join(home, ".omp", "agent", "hooks", "post"),
+    ];
+    await Promise.all(
+      destinations.map(async (destination) => {
+        await mkdir(destination, { recursive: true });
+        await writeFile(join(destination, "quality-hook-service.ts"), "export default {};\n");
+        await writeFile(
+          join(destination, staleEntrypointName),
+          "export default {};\n",
+        );
+        await writeFile(join(destination, unrelatedTypeScriptName), "export default {};\n");
+        await writeFile(join(destination, unrelatedLegacyLikeName), "export default {};\n");
+      }),
+    );
+
+    const installerProcess = Bun.spawn(["bash", installerPath], {
+      env: { ...globalThis.process.env, HOME: home },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+
+    expect(await installerProcess.exited).toBe(0);
+
+    const sourceRules = await installedRuleFiles(join(projectRoot, "src", "semgrep-rules"));
+    for (const destination of destinations) {
+      expect((await readdir(destination)).sort()).toEqual(
+        ["ai-legacy-quality.ts", "bene-quality.ts", "semgrep-rules", "unrelated-extension.ts"],
       );
-      await writeFile(join(destination, unrelatedTypeScriptName), "export default {};\n");
-      await writeFile(join(destination, unrelatedLegacyLikeName), "export default {};\n");
-    }),
-  );
-
-  const installerProcess = Bun.spawn(["bash", installerPath], {
-    env: { ...globalThis.process.env, HOME: home },
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-
-  expect(await installerProcess.exited).toBe(0);
-
-  const sourceRules = await installedRuleFiles(join(projectRoot, "src", "semgrep-rules"));
-  for (const destination of destinations) {
-    expect((await readdir(destination)).sort()).toEqual(
-      ["ai-legacy-quality.ts", "bene-quality.ts", "semgrep-rules", "unrelated-extension.ts"],
-    );
-    expect(await installedRuleFiles(join(destination, "semgrep-rules"))).toEqual(sourceRules);
-    const installedModule = await import(
-      pathToFileURL(join(destination, "bene-quality.ts")).href,
-    );
-    expect(typeof installedModule.default).toBe("function");
-    const host = createInstalledExtensionAPI();
-    installedModule.default(host);
-    expect(host.commands.has("bene")).toBe(true);
-    expect(host.handlers.has("tool_result")).toBe(true);
+      expect(await installedRuleFiles(join(destination, "semgrep-rules"))).toEqual(sourceRules);
+      const installedModule = await import(
+        pathToFileURL(join(destination, "bene-quality.ts")).href,
+      );
+      expect(typeof installedModule.default).toBe("function");
+      const host = createInstalledExtensionAPI();
+      installedModule.default(host, undefined, () => []);
+      expect(host.commands.has("bene")).toBe(true);
+      expect(host.handlers.has("tool_result")).toBe(true);
+    }
+  } finally {
+    await rm(home, { recursive: true, force: true });
   }
 }
 
 async function installDevelopmentMode(): Promise<void> {
   const home = await mkdtemp(join(tmpdir(), "bene-quality-dev-home-"));
   const devDirectory = await mkdtemp(join(tmpdir(), "bene-quality-dev-install-"));
-  temporaryDirectories.push(home, devDirectory);
-  const destinations = [
-    join(home, ".pi", "agent", "extensions"),
-    join(home, ".omp", "agent", "hooks", "post"),
-  ];
+  try {
+    const destinations = [
+      join(home, ".pi", "agent", "extensions"),
+      join(home, ".omp", "agent", "hooks", "post"),
+    ];
 
-  const installerProcess = Bun.spawn(["bash", installerPath, "--dev"], {
-    env: {
-      ...globalThis.process.env,
-      HOME: home,
-      BENE_DEV_INSTALL_DIR: devDirectory,
-    },
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+    const installerProcess = Bun.spawn(["bash", installerPath, "--dev"], {
+      env: {
+        ...globalThis.process.env,
+        HOME: home,
+        BENE_DEV_INSTALL_DIR: devDirectory,
+      },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
 
-  expect(await installerProcess.exited).toBe(0);
-  const output = await new Response(installerProcess.stdout).text();
-  expect(output).toContain(`Entrypoint: ${join(devDirectory, "bene-quality-dev.ts")}`);
-  expect(output).toContain(`Rules: ${join(devDirectory, "semgrep-rules")}`);
-  expect(output).toContain(`Manual import path: ${join(devDirectory, "bene-quality-dev.ts")}`);
-  for (const destination of destinations) {
-    expect(await Bun.file(destination).exists()).toBe(false);
+    expect(await installerProcess.exited).toBe(0);
+    const output = await new Response(installerProcess.stdout).text();
+    expect(output).toContain(`Entrypoint: ${join(devDirectory, "bene-quality-dev.ts")}`);
+    expect(output).toContain(`Rules: ${join(devDirectory, "semgrep-rules")}`);
+    expect(output).toContain(`Manual import path: ${join(devDirectory, "bene-quality-dev.ts")}`);
+    for (const destination of destinations) {
+      expect(await Bun.file(destination).exists()).toBe(false);
+    }
+
+    const installedModule = await import(
+      pathToFileURL(join(devDirectory, "bene-quality-dev.ts")).href,
+    );
+    const host = createInstalledExtensionAPI();
+    installedModule.default(host);
+    expect(host.commands.has("bene")).toBe(true);
+    expect(host.handlers.has("tool_result")).toBe(false);
+  } finally {
+    await Promise.all(
+      [home, devDirectory].map((directory) =>
+        rm(directory, { recursive: true, force: true }),
+      ),
+    );
   }
-
-  const installedModule = await import(
-    pathToFileURL(join(devDirectory, "bene-quality-dev.ts")).href,
-  );
-  const host = createInstalledExtensionAPI();
-  installedModule.default(host);
-  expect(host.commands.has("bene")).toBe(true);
-  expect(host.handlers.has("tool_result")).toBe(false);
 }
 
 describe("install.sh", () => {
-  test("removes owned stale TypeScript files and preserves unrelated files", installNormalMode);
-  test(
+  test.concurrent("removes owned stale TypeScript files and preserves unrelated files", installNormalMode);
+  test.concurrent(
     "installs a command-only development entrypoint outside hook directories",
     installDevelopmentMode,
   );

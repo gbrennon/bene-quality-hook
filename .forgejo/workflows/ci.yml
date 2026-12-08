@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.4.5
+          bun-download-url: https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64.zip
+      - name: Install dependencies
+        run: npm ci
+      - name: Check TypeScript
+        run: bunx tsc --noEmit
+      - name: Run tests
+        run: bun run test:all
+      - name: Install actionlint
+        run: |
+          case "$(uname -m)" in
+            x86_64) asset_arch="amd64" ;;
+            aarch64|arm64) asset_arch="arm64" ;;
+            *) printf 'Unsupported architecture: %s\n' "$(uname -m)" >&2; exit 1 ;;
+          esac
+          curl -fsSL --proto '=https' --tlsv1.2 \
+            -o /tmp/actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_${asset_arch}.tar.gz"
+          tar -xzf /tmp/actionlint.tar.gz -O actionlint > "$RUNNER_TEMP/actionlint"
+          chmod 0755 "$RUNNER_TEMP/actionlint"
+          "$RUNNER_TEMP/actionlint" -version
+      - name: Validate Forgejo workflows
+        run: |
+          "$RUNNER_TEMP/actionlint" -config-file .actionlint.yaml .forgejo/workflows/*.yml
