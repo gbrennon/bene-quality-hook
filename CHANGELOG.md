@@ -12,12 +12,18 @@
 - **settings**: Move config namespace to Bene
 - **installer**: Add isolated development install
 - **package**: Expose Pi and OMP manifests
+- Publish bene hook under scoped package
+- **quality**: Use direct lizard and semgrep checks
 
 ### Bug Fixes
 
 - **install**: Bundle a single host extension
 - **dev**: Tolerate existing hook path configuration
 - **package**: Use planned Bene package name
+- **ci**: Create releases without runner gh
+- **ci**: Preserve release note content
+- **ci**: Read release notes with jq
+- **ci**: Avoid actionlint self-install
 
 ### Refactor
 
@@ -52,6 +58,11 @@
 - Document quality tool prerequisites
 - Split usage and release guides
 - Add initial changelog
+- **changelog**: Complete v0.1.0
+- Update Forgejo documentation (CONTRIBUTING.md)
+- Update Forgejo documentation (docs/RELEASE.md)
+- Update Forgejo documentation (docs/USAGE.md)
+- Update Forgejo documentation (README.md)
 
 ### Testing
 
@@ -67,6 +78,10 @@
 - **e2e**: Update installed Bene hook
 - Co-locate e2e coverage with test suite
 - Update relocated e2e manifest path
+- **install**: Isolate concurrent temp homes
+- **install**: Inject available tools in fixture
+- **e2e**: Isolate installed hook fixture
+- **e2e**: Update guarded source hash
 
 ### Continuous Integration
 
@@ -75,6 +90,23 @@
 - **release**: Publish npm release tarballs
 - **release**: Create GitHub releases
 - Generate GitHub release notes with git-cliff
+- Add Forgejo automation file (.actionlint.yaml)
+- Add Forgejo automation file (.forgejo/actions/create-forge-release/action.yml)
+- Add Forgejo automation file (.forgejo/actions/generate-release-notes/action.yml)
+- Add Forgejo automation file (.forgejo/actions/package-npm-release/action.yml)
+- Add Forgejo automation file (.forgejo/actions/push-release-tag/action.yml)
+- Add Forgejo automation file (.forgejo/actions/upload-forge-release-asset/action.yml)
+- Add Forgejo automation file (.forgejo/actions/validate-npm-release/action.yml)
+- Add Forgejo automation file (.forgejo/actions/validate-release-branch/action.yml)
+- Add Forgejo automation file (.forgejo/workflows/ci.yml)
+- Add Forgejo automation file (.forgejo/workflows/create-codeberg-release.yml)
+- Add Forgejo automation file (.forgejo/workflows/create-github-release.yml)
+- Add Forgejo automation file (.forgejo/workflows/create-release-tag.yml)
+- Add Forgejo automation file (.forgejo/workflows/publish-npm.yml)
+- Add Forgejo automation file (.forgejo/workflows/release-pr.yml)
+- Add Forgejo automation file (.forgejo/workflows/update-changelog.yml)
+- Add release helper script (scripts/ensure-git-cliff.sh)
+- Add release helper script (scripts/release-notes.sh)
 
 ### Miscellaneous Tasks
 
@@ -90,3 +122,9 @@
 - **ci**: Use local runner for npm publishing
 - **ci**: Use local runner for release validation
 - **ci**: Use local runner for changelog updates
+- **changelog**: Update generated changelog
+- Remove obsolete GitHub workflow (.github/workflows/create-github-release.yml)
+- Remove obsolete GitHub workflow (.github/workflows/create-release-tag.yml)
+- Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
+- Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
+- Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
