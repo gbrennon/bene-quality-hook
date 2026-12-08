@@ -34,8 +34,8 @@ jobs:
           curl -fsSL --proto '=https' --tlsv1.2 \
             -o /tmp/actionlint.tar.gz \
             "https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_${asset_arch}.tar.gz"
-          tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
-          install -m 0755 /tmp/actionlint "$RUNNER_TEMP/actionlint"
+          tar -xzf /tmp/actionlint.tar.gz -O actionlint > "$RUNNER_TEMP/actionlint"
+          chmod 0755 "$RUNNER_TEMP/actionlint"
           "$RUNNER_TEMP/actionlint" -version
       - name: Validate Forgejo workflows
         run: |
