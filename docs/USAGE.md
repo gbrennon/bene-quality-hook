@@ -89,6 +89,21 @@ In an interactive TUI, `/bene` or `/bene menu` opens a settings menu. The
 non-interactive sessions. Changes apply to the next write or edit event and
 persist for later sessions.
 
+Customize bundled Semgrep rules interactively:
+
+```text
+/bene semgrep show
+/bene semgrep edit python
+/bene semgrep reset python
+/bene semgrep reset
+```
+
+Repository Semgrep configuration always takes precedence. When no repository
+configuration is present, Bene uses a customized copy from
+`$XDG_CONFIG_HOME/bene/semgrep-rules/` when available, then the installed
+bundled rules. Edits are validated by `semgrep --validate` before they are
+saved. Repository rule files are never modified.
+
 Circuit-breaker state uses `$XDG_STATE_HOME/bene/hook-circuit-breaker.json`, or
 `$HOME/.local/state/bene/hook-circuit-breaker.json` when `XDG_STATE_HOME` is
 unset. `BENE_CIRCUIT_BREAKER_THRESHOLD` and `BENE_CIRCUIT_BREAKER_STATE` remain
@@ -101,7 +116,8 @@ arguments. Semgrep configuration is selected in this order:
 
 1. the repository's `.semgrep` directory or config file;
 2. the repository's `semgrep` directory or config file;
-3. the bundled rules installed alongside the hook.
+3. a customized bundled rule file in Bene's configuration directory;
+4. the bundled rules installed alongside the hook.
 
 Bundled rules cover Python, Rust, Scala, Go, Java, Kotlin, Haskell, TypeScript,
 JavaScript, Swift, C/C++, C#, Ruby, PHP, Lua, and Bash. Unsupported extensions
