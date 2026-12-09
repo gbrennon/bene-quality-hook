@@ -8,6 +8,15 @@ const SEMGREP_CONFIG_CANDIDATES = [
   ".semgrep.yaml",
   "semgrep.yml",
   "semgrep.yaml",
+  ".bene/code-quality-rules",
+  ".semgrep-rules",
+  ".code-quality-rules",
+] as const;
+
+const REPOSITORY_RULE_DIRECTORY_CANDIDATES = [
+  ".bene/code-quality-rules",
+  ".semgrep-rules",
+  ".code-quality-rules",
 ] as const;
 
 const BUNDLED_RULES_BY_EXTENSION: Readonly<Record<string, string>> = {
@@ -49,6 +58,22 @@ export function findRepositorySemgrepConfig(cwd: string): string | undefined {
   }
   return undefined;
 }
+export function resolveRepositoryCodeQualityRulesPath(cwd: string): string {
+  for (const candidate of REPOSITORY_RULE_DIRECTORY_CANDIDATES) {
+    const candidatePath = join(cwd, candidate);
+    if (isDirectory(candidatePath)) return candidatePath;
+  }
+  return join(cwd, REPOSITORY_RULE_DIRECTORY_CANDIDATES[0]);
+}
+
+function isDirectory(path: string): boolean {
+  try {
+    return existsSync(path) && statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
 
 export function resolveSemgrepConfig(
   cwd: string,
