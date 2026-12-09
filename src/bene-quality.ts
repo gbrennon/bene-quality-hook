@@ -66,7 +66,7 @@ type QualityCommand =
   | { kind: "menu" }
   | { kind: "set"; key: QualitySettingKey; value: string }
   | { kind: "reset"; key?: QualitySettingKey }
-  | { kind: "semgrep"; action: "show" | "edit" | "reset"; language?: string };
+  | { kind: "rules"; action: "show" | "edit" | "reset"; language?: string };
 type CompletionItem = {
   value: string;
   label: string;
@@ -103,7 +103,7 @@ const COMMAND_COMPLETIONS: CompletionItem[] = [
   { value: "show", label: "show", description: "Show resolved settings" },
   { value: "set", label: "set", description: "Change one setting" },
   { value: "reset", label: "reset", description: "Reset one or all settings" },
-  { value: "semgrep", label: "semgrep", description: "Customize bundled Semgrep rules" },
+  { value: "rules", label: "rules", description: "Customize bundled code quality rules" },
 ];
 const SETTING_COMPLETIONS: CompletionItem[] = RESET_OPTIONS.map((key) => ({
   value: key,
@@ -211,13 +211,13 @@ function parseCommand(args: string): QualityCommand {
   if (command === "") return { kind: "menu" };
   if (command === "show") return { kind: "show" };
   if (command === "menu") return { kind: "menu" };
-  const semgrepMatch = /^semgrep\s+(show|edit|reset)(?:\s+(\S+))?$/.exec(command);
-  if (semgrepMatch) {
-    const action = semgrepMatch[1] as "show" | "edit" | "reset";
-    const language = semgrepMatch[2];
-    if (action === "edit" && !language) throw new Error("semgrep edit requires a language");
-    if (action === "show" && !language) throw new Error("semgrep show requires a language");
-    return { kind: "semgrep", action, language };
+  const rulesMatch = /^rules\s+(show|edit|reset)(?:\s+(\S+))?$/.exec(command);
+  if (rulesMatch) {
+    const action = rulesMatch[1] as "show" | "edit" | "reset";
+    const language = rulesMatch[2];
+    if (action === "edit" && !language) throw new Error("rules edit requires a language");
+    if (action === "show" && !language) throw new Error("rules show requires a language");
+    return { kind: "rules", action, language };
   }
   const setMatch = /^set(?:\s+(\S+)(?:\s+([\s\S]*))?)?$/.exec(command);
   if (setMatch) {
@@ -350,24 +350,24 @@ async function handleMenu(
   await showSettings(context, settingsStore, `Set ${key}=${settingValue(key, settings)}`);
 }
 
-async function handleSemgrepCommand(
-  command: Extract<QualityCommand, { kind: "semgrep" }>,
+async function handleRulesCommand(
+  command: Extract<QualityCommand, { kind: "rules" }>,
   context: NotificationContext,
   store: SemgrepRuleStore,
 ): Promise<void> {
   if (command.action === "show" && !command.language) {
-    notify(context, (await store.listCustomized()).join("\n") || "No customized Semgrep rules", "info");
+    notify(context, (await store.listCustomized()).join("\n") || "No customized code quality rules", "info");
     return;
   }
   if (command.action === "reset" && !command.language) {
     await store.reset();
-    notify(context, "Reset all customized Semgrep rules", "info");
+    notify(context, "Reset all customized code quality rules", "info");
     return;
   }
   const languageFile = `${command.language}.yml`;
   if (command.action === "reset") {
     await store.reset(languageFile);
-    notify(context, `Reset customized Semgrep rules for ${command.language}`, "info");
+    notify(context, `Reset customized code quality rules for ${command.language}`, "info");
     return;
   }
   if (command.action === "show") {
@@ -376,16 +376,16 @@ async function handleSemgrepCommand(
   }
   const editor = context.ui?.editor?.bind(context.ui);
   if (!editor) {
-    notify(context, "Semgrep customization requires Pi/OMP editor support", "error");
+    notify(context, "Code quality rule customization requires Pi/OMP editor support", "error");
     return;
   }
   const content = await editor(
-    `Edit Semgrep rules: ${command.language}`,
+    `Edit code quality rules: ${command.language}`,
     await store.read(languageFile),
   );
   if (content === undefined) return;
   await store.saveValidated(languageFile, content, executeSemgrep);
-  notify(context, `Saved customized Semgrep rules for ${command.language}`, "info");
+  notify(context, `Saved customized code quality rules for ${command.language}`, "info");
 }
 
 async function handleCommand(
@@ -395,8 +395,8 @@ async function handleCommand(
   service: QualityHookService,
   semgrepStore: SemgrepRuleStore,
 ): Promise<void> {
-  if (command.kind === "semgrep") {
-    await handleSemgrepCommand(command, context, semgrepStore);
+  if (command.kind === "rules") {
+    await handleRulesCommand(command, context, semgrepStore);
     return;
   }
   if (command.kind === "show") {
