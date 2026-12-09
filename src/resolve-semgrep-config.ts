@@ -1,5 +1,6 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { resolveRepositoryRoot } from "./resolve-repository-root.ts";
 
 const SEMGREP_CONFIG_CANDIDATES = [
   ".semgrep",
@@ -59,11 +60,12 @@ export function findRepositorySemgrepConfig(cwd: string): string | undefined {
   return undefined;
 }
 export function resolveRepositoryCodeQualityRulesPath(cwd: string): string {
+  const repositoryRoot = resolveRepositoryRoot(cwd) ?? cwd;
   for (const candidate of REPOSITORY_RULE_DIRECTORY_CANDIDATES) {
-    const candidatePath = join(cwd, candidate);
+    const candidatePath = join(repositoryRoot, candidate);
     if (isDirectory(candidatePath)) return candidatePath;
   }
-  return join(cwd, REPOSITORY_RULE_DIRECTORY_CANDIDATES[0]);
+  return join(repositoryRoot, REPOSITORY_RULE_DIRECTORY_CANDIDATES[0]);
 }
 
 function isDirectory(path: string): boolean {
@@ -81,10 +83,11 @@ export function resolveSemgrepConfig(
   fallbackRulesPath: string,
   customizedRulesPath?: string,
 ): string {
-  const repositoryConfig = findRepositorySemgrepConfig(cwd);
+  const repositoryRoot = resolveRepositoryRoot(cwd) ?? cwd;
+  const repositoryConfig = findRepositorySemgrepConfig(repositoryRoot);
   if (repositoryConfig !== undefined) return repositoryConfig;
 
-  const bundledRulesFile = detectBundledRulesFile(cwd, sourcePath);
+  const bundledRulesFile = detectBundledRulesFile(repositoryRoot, sourcePath);
   if (customizedRulesPath !== undefined) {
     const customizedFile = join(customizedRulesPath, bundledRulesFile);
     if (existsSync(customizedFile)) return customizedFile;
