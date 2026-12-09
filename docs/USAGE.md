@@ -1,99 +1,127 @@
 # Usage
 
-Bene is a shared quality hook for Pi and OMP. It observes completed tool
-results and runs Lizard and Semgrep for modified source files before the next
-write or edit continues.
+Bene observes completed Pi and OMP tool results. For a successful write or
+edit of a source file, it runs Lizard and Semgrep from the current repository
+before the next write or edit continues.
 
-## Prerequisites
+## 1. Install and verify prerequisites
 
-The hook requires `lizard` and `semgrep` on `PATH`. It detects missing commands
-but never installs them automatically. If either is missing, Bene explains what
-to install and leaves quality enforcement disabled.
-Python 3 with pip is needed for the manual Lizard and Semgrep setup. Bun is
-required only for the repository's local installer and contributor test
-commands.
-For manual diagnostics, verify the required commands with:
+Bene needs these commands on `PATH`:
 
 ```bash
 lizard --version
 semgrep --version
 ```
 
-Manual Lizard and Semgrep setup:
+If a command is missing, install it manually and restart Pi or OMP:
 
 ```bash
 python3 -m pip install --user lizard
 python3 -m pip install --user semgrep
 ```
 
-Ensure Python's user-bin directory is on `PATH` after installation.
+Bun is needed only for the checkout installer and contributor test commands.
 
-## Install the published package
+### Published package
 
 ```bash
 pi install npm:@gbrennon/bene-code-quality-hook
 omp install @gbrennon/bene-code-quality-hook
 ```
 
-The package manifest exposes the shared entrypoint to both hosts.
-
-## Install loose local files
-
-From a checkout, use:
+### Checkout installation
 
 ```bash
 ./scripts/install.sh
 ```
 
-This replaces the Bene quality hook in both `~/.pi/agent/extensions` and
+This replaces the Bene files in `~/.pi/agent/extensions` and
 `~/.omp/agent/hooks/post`. It does not install or modify notification hooks.
-The local installer requires Bun; set `BUN_COMMAND` when Bun is not on the
-usual `PATH`.
+Set `BUN_COMMAND` when Bun is not available on the usual `PATH`.
 
-For manual command testing without activating the tool-result hook:
+For a disposable `/bene` command without automatic quality checks:
 
 ```bash
-./scripts/install.sh --dev
+./scripts/dev.sh install
+./scripts/dev.sh status
+./scripts/dev.sh uninstall
 ```
 
-The development entrypoint registers `/bene` but not `tool_result`, so it
-cannot run quality checks automatically. The installer prints its path and the
-bundled rules directory.
+The development toggle records and removes only the directory it owns. It is
+safe to run `install` or `uninstall` repeatedly.
 
-## Configure Bene
+## 2. Configuration scopes
 
-The hook stores settings in
-`$XDG_CONFIG_HOME/bene/code-quality-hook.json`, or
-`$HOME/.config/bene/code-quality-hook.json` when `XDG_CONFIG_HOME` is unset.
+Bene resolves settings from two scopes:
 
-Available settings and defaults:
+| Scope | File | Purpose |
+| --- | --- | --- |
+| Global | `$XDG_CONFIG_HOME/bene/code-quality-hook.json` | Personal defaults |
+| Repository | `<repository>/.bene/code-quality-hook.json` | Project-specific Lizard limits |
 
-- `max-complexity=5`
-- `max-function-length=50`
-- `max-arguments=5`
-- `circuit-breaker-threshold=3`
-- `circuit-breaker-state-path` unset, using environment/default resolution
+When `XDG_CONFIG_HOME` is unset, Bene uses `$HOME/.config/bene`. Repository
+settings are found from nested directories and worktrees by locating the Git
+root. Repository values override only the global values they define; circuit
+breaker settings remain global.
 
-Use `/bene` or `/bene menu` to open the interactive settings menu. Each scalar
-setting has its own menu action. The `show`, `set`, and `reset` forms remain
-available for scripting and non-interactive sessions.
+Default Lizard settings are:
 
-Customize bundled code quality rules interactively with the `Customize code
-quality rules` action. To persist selected bundled rule IDs in the current
-repository, choose `Persist code quality rules in this repository`, toggle the
-rules, choose `Done`, and confirm the write. Bene uses an existing repository
-directory in this order:
+| Setting | Default |
+| --- | ---: |
+| `max-complexity` | `5` |
+| `max-function-length` | `50` |
+| `max-arguments` | `5` |
+| `circuit-breaker-threshold` | `3` |
+| `circuit-breaker-state-path` | unset |
 
-1. `.bene/code-quality-rules/`
-2. `.semgrep-rules/`
-3. `.code-quality-rules/`
+### Interactive commands
 
-When none exists, Bene creates `.bene/code-quality-rules/`. Only confirmed
-bundled rule selections are written, and generated files are validated by
-`semgrep --validate` before replacement. Existing `.semgrep`, `semgrep`, and
-other explicit repository configurations retain precedence.
+Run `/bene` or `/bene menu` to open the settings menu. It can show global
+settings, edit global settings, customize repository Lizard settings, and reset
+values. The repository action writes only the selected Lizard limit to the
+repository file.
 
-Typed rule commands use the agnostic `rules` name:
+The command forms are useful for scripts and non-interactive sessions:
+
+```text
+/bene show
+/bene set max-complexity 5
+/bene reset max-complexity
+/bene reset
+/bene repo menu
+/bene repo show
+/bene repo set max-complexity 8
+/bene repo reset max-complexity
+/bene repo reset
+```
+
+The repository file is ordinary JSON and can be reviewed with the rest of the
+project configuration. Writes are validated and replaced atomically.
+
+Circuit-breaker state is stored at
+`$XDG_STATE_HOME/bene/hook-circuit-breaker.json`, or
+`$HOME/.local/state/bene/hook-circuit-breaker.json` when `XDG_STATE_HOME` is
+unset. `BENE_CIRCUIT_BREAKER_THRESHOLD` and `BENE_CIRCUIT_BREAKER_STATE` remain
+fallbacks when no persisted override exists.
+
+## 3. Semgrep rule selection
+
+Bene uses the first matching source in this order:
+
+1. an explicit repository `.semgrep` configuration;
+2. an explicit repository `semgrep` configuration;
+3. repository rule directories: `.bene/code-quality-rules/`,
+   `.semgrep-rules/`, or `.code-quality-rules/`;
+4. a global customized rule file under
+   `$XDG_CONFIG_HOME/bene/semgrep-rules/`;
+5. the bundled rule file installed with Bene.
+
+When repository rule directories do not exist, Bene can create
+`.bene/code-quality-rules/` from selected bundled rules. The interactive action
+`Persist code quality rules in this repository` requires confirmation and
+validates generated files with `semgrep --validate` before replacing them.
+
+Use the neutral `rules` command for global rule customization:
 
 ```text
 /bene rules show python
@@ -102,42 +130,41 @@ Typed rule commands use the agnostic `rules` name:
 /bene rules reset
 ```
 
-Global code quality rule customization remains separate under
-`$XDG_CONFIG_HOME/bene/semgrep-rules/` for compatibility. Repository rules
-take precedence over global customized rules.
+## 4. Automatic language detection
 
-Circuit-breaker state uses `$XDG_STATE_HOME/bene/hook-circuit-breaker.json`, or
-`$HOME/.local/state/bene/hook-circuit-breaker.json` when `XDG_STATE_HOME` is
-unset. `BENE_CIRCUIT_BREAKER_THRESHOLD` and `BENE_CIRCUIT_BREAKER_STATE` remain
-fallbacks when no persisted override exists.
+Bene selects the bundled rule file from the modified path when no custom
+repository or global rules apply:
 
-## Quality checks
+- known extensions map directly to a bundled language file (`.py`, `.rs`,
+  `.ts`, `.js`, `.go`, and the other supported extensions);
+- extensionless files are inspected for a shebang, including Python, shell,
+  JavaScript runtimes, Ruby, PHP, and Lua;
+- unknown extensions and extensionless files without a recognized shebang use
+  `default.yml`.
 
-Lizard limits are cyclomatic complexity 5, function length 50, and 5
-arguments. Code quality rule configuration is selected in this order:
+Custom configurations always take precedence over this detector. Bundled rules
+cover Python, Rust, Scala, Go, Java, Kotlin, Haskell, TypeScript, JavaScript,
+Swift, C/C++, C#, Ruby, PHP, Lua, and Bash.
 
-1. the repository's `.semgrep` directory or config file;
-2. the repository's `semgrep` directory or config file;
-3. the repository's `.bene/code-quality-rules/`, `.semgrep-rules/`, or
-   `.code-quality-rules/` directory;
-4. a customized bundled rule file in Bene's configuration directory;
-5. the bundled rules installed alongside the hook.
+## 5. When a check fails
 
-Bundled rules cover Python, Rust, Scala, Go, Java, Kotlin, Haskell, TypeScript,
-JavaScript, Swift, C/C++, C#, Ruby, PHP, Lua, and Bash. Unsupported extensions
-use the default rules.
+Bene appends the failed tool output to the tool result. Fix the reported source
+or configuration and retry the write. Repeated failures for the same file open
+the circuit breaker; reading the file or passing a successful check resets it.
 
-## Codeberg Actions
+If Bene reports missing commands, install them as described in
+[Prerequisites](#1-install-and-verify-prerequisites), then restart Pi or OMP.
+
+## 6. Codeberg Actions
 
 Codeberg is the authoritative repository and runs CI and release automation
-from `.forgejo/workflows/`. Enable Actions in the repository settings and
-register a Forgejo Runner with the `codeberg-small` or `codeberg-medium` label.
+from `.forgejo/workflows/`. Enable Actions and register a Forgejo Runner with
+the `codeberg-small` or `codeberg-medium` label.
 
-Configure these repository secrets before releasing:
+Release credentials are repository secrets:
 
-- `NPM_TOKEN` for npm publication.
-- `GH_RELEASE_TOKEN` for creating and uploading the mirrored GitHub release.
+- `NPM_TOKEN` for npm publication;
+- `GH_RELEASE_TOKEN` for the mirrored GitHub release.
 
-Forgejo creates the Codeberg release with its automatic `github.token`, then
-uses `GH_RELEASE_TOKEN` for the GitHub API. The mirrored GitHub repository does
-not need its own workflow files.
+See [Release](RELEASE.md) for the release sequence. The mirrored GitHub
+repository does not need its own workflow files.
