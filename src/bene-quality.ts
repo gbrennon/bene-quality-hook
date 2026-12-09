@@ -27,7 +27,7 @@ import {
   type QualitySettingKey,
   type QualitySettings,
 } from "./quality-settings.ts";
-import { getPiQualityMenuItems } from "./presentation/pi/quality-menu.ts";
+import { getQualityMenuItems } from "./presentation/quality-menu.ts";
 export { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 export type { CircuitBreakerOptions } from "./circuit-breaker-options.ts";
 export type { BreakerRecord } from "./breaker-record.ts";
@@ -465,7 +465,7 @@ async function handleMenu(
     return;
   }
 
-  const menuItems = getPiQualityMenuItems();
+  const menuItems = getQualityMenuItems();
   const selectedLabel = await select(
     "Bene quality settings",
     menuItems.map(({ label }) => label),
