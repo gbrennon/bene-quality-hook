@@ -14,6 +14,15 @@
 - **package**: Expose Pi and OMP manifests
 - Publish bene hook under scoped package
 - **quality**: Use direct lizard and semgrep checks
+- **command**: Add Semgrep rule customization commands
+- **service**: Use customized Semgrep fallback rules
+- **resolver**: Resolve customized Semgrep fallbacks
+- **store**: Add Semgrep rule store facade
+- **store**: Add Semgrep rule paths
+- **settings**: Define dynamic quality setting entries
+- **settings**: Render all settings dynamically
+- **rules**: List bundled rule files
+- **menu**: Add code quality rule customization
 
 ### Bug Fixes
 
@@ -24,6 +33,10 @@
 - **ci**: Preserve release note content
 - **ci**: Read release notes with jq
 - **ci**: Avoid actionlint self-install
+- **runtime**: Remove Bun-only tool lookup
+- **store**: Validate rules on destination filesystem
+- **release**: Run notes generation from repo root
+- **ci**: Push changelog updates to main
 
 ### Refactor
 
@@ -47,6 +60,7 @@
 - **rules**: Rename Swift rule identifiers
 - **rules**: Rename TypeScript rule identifiers
 - **test**: Rename quality entrypoint tests
+- **command**: Rename public rules command
 
 ### Documentation
 
@@ -63,6 +77,7 @@
 - Update Forgejo documentation (docs/RELEASE.md)
 - Update Forgejo documentation (docs/USAGE.md)
 - Update Forgejo documentation (README.md)
+- **semgrep**: Document customized fallback rules
 
 ### Testing
 
@@ -82,6 +97,14 @@
 - **install**: Inject available tools in fixture
 - **e2e**: Isolate installed hook fixture
 - **e2e**: Update guarded source hash
+- **command**: Cover Semgrep command completion
+- **service**: Cover customized Semgrep rules
+- **resolver**: Cover customized fallback precedence
+- **store**: Cover rule persistence and reset
+- **settings**: Cover dynamic setting entries
+- **rules**: Cover bundled rule listing
+- **menu**: Expose bundled rule customization
+- **command**: Cover agnostic rules completion
 
 ### Continuous Integration
 
@@ -128,3 +151,4 @@
 - Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
 - Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
 - Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
+- **changelog**: Update generated changelog
