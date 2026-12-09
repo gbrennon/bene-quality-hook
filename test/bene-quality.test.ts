@@ -294,6 +294,23 @@ describe("bene-quality", () => {
     );
     expect(host.notifications).toHaveLength(0);
   });
+  test("offers bundled code quality rules through the interactive menu", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
+    temporaryDirectories.push(directory);
+    const host = createFakeExtensionHost();
+    registerTestHook(
+      host,
+      new QualitySettingsStore({
+        configPath: join(directory, "settings", "code-quality-hook.json"),
+      }),
+    );
+
+    await commandFor(host).handler("", menuContext(host, "Customize code quality rules"));
+
+    expect(host.selectOptions[0]).toContain("Customize code quality rules");
+    expect(host.selectOptions[1]).toContain("python");
+  });
+
   test("opens a portable settings menu and applies the selected value", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
     temporaryDirectories.push(directory);
