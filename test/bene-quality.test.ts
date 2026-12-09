@@ -7,6 +7,7 @@ import { RepositoryCodeQualityRulesStore } from "../src/repository-code-quality-
 import { checkSourceCodePath } from "../src/check-source-code-path.ts";
 import { QualitySettingsStore } from "../src/quality-settings.ts";
 import { findMissingQualityTools } from "../src/quality-tool-availability.ts";
+import { getQualityMenuItems } from "../src/presentation/quality-menu.ts";
 
 type Notification = {
   message: string;
@@ -339,6 +340,16 @@ describe("bene-quality", () => {
       ]),
     );
     expect(host.notifications).toHaveLength(0);
+  });
+  test("passes the shared menu labels to the host selection UI in order", async () => {
+    const host = createFakeExtensionHost();
+    registerTestHook(host);
+
+    await commandFor(host).handler("", menuContext(host, "Show current settings"));
+
+    expect(host.selectOptions[0]).toEqual(
+      getQualityMenuItems().map((item) => item.label),
+    );
   });
   test("offers bundled code quality rules through the interactive menu", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
