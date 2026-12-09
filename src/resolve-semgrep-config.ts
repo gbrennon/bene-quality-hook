@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 const SEMGREP_CONFIG_CANDIDATES = [
   ".semgrep",
@@ -84,14 +84,39 @@ export function resolveSemgrepConfig(
   const repositoryConfig = findRepositorySemgrepConfig(cwd);
   if (repositoryConfig !== undefined) return repositoryConfig;
 
-  const extensionStart = sourcePath.lastIndexOf(".");
-  const extension = extensionStart >= 0 ? sourcePath.slice(extensionStart + 1).toLowerCase() : "";
-  const bundledRulesFile = BUNDLED_RULES_BY_EXTENSION[extension] || "default.yml";
+  const bundledRulesFile = detectBundledRulesFile(cwd, sourcePath);
   if (customizedRulesPath !== undefined) {
     const customizedFile = join(customizedRulesPath, bundledRulesFile);
     if (existsSync(customizedFile)) return customizedFile;
   }
   return join(fallbackRulesPath, bundledRulesFile);
+}
+
+function detectBundledRulesFile(cwd: string, sourcePath: string): string {
+  const extensionStart = sourcePath.lastIndexOf(".");
+  const extension = extensionStart >= 0 ? sourcePath.slice(extensionStart + 1).toLowerCase() : "";
+  const bundledRulesFile = BUNDLED_RULES_BY_EXTENSION[extension];
+  if (bundledRulesFile !== undefined) return bundledRulesFile;
+
+  return detectShebangRulesFile(cwd, sourcePath) ?? "default.yml";
+}
+
+function detectShebangRulesFile(cwd: string, sourcePath: string): string | undefined {
+  let firstLine: string;
+  try {
+    firstLine = readFileSync(resolve(cwd, sourcePath), "utf8").split(/\r?\n/u, 1)[0] ?? "";
+  } catch {
+    return undefined;
+  }
+  if (!firstLine.startsWith("#!")) return undefined;
+
+  if (/\bpython(?:\d+(?:\.\d+)?)?\b/u.test(firstLine)) return "python.yml";
+  if (/\b(?:bash|sh|zsh|ksh)\b/u.test(firstLine)) return "bash.yml";
+  if (/\b(?:node|nodejs|deno|bun)\b/u.test(firstLine)) return "javascript.yml";
+  if (/\bruby\b/u.test(firstLine)) return "ruby.yml";
+  if (/\bphp\b/u.test(firstLine)) return "php.yml";
+  if (/\blua\b/u.test(firstLine)) return "lua.yml";
+  return undefined;
 }
 
 function containsSemgrepRules(path: string): boolean {
