@@ -139,4 +139,23 @@ describe("resolveSemgrepConfig", () => {
       join("/hook/semgrep-rules", "default.yml"),
     );
   });
+  test("detects Python from an extensionless modified file", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    await writeFile(join(directory, "script"), "#!/usr/bin/env python3\nprint('ok')\n");
+
+    expect(resolveSemgrepConfig(directory, "script", "/hook/semgrep-rules")).toBe(
+      join("/hook/semgrep-rules", "python.yml"),
+    );
+  });
+
+  test("detects shell from an extensionless modified file", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    await writeFile(join(directory, "script"), "#!/bin/sh\necho ok\n");
+
+    expect(resolveSemgrepConfig(directory, "script", "/hook/semgrep-rules")).toBe(
+      join("/hook/semgrep-rules", "bash.yml"),
+    );
+  });
 });
