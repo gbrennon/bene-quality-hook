@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import qualityHook, * as qualityHookEntrypoint from "../src/bene-quality.ts";
+import { RepositoryCodeQualityRulesStore } from "../src/repository-code-quality-rules-store.ts";
 import { checkSourceCodePath } from "../src/check-source-code-path.ts";
 import { QualitySettingsStore } from "../src/quality-settings.ts";
 import { findMissingQualityTools } from "../src/quality-tool-availability.ts";
@@ -13,6 +14,7 @@ type Notification = {
 };
 
 type CommandContext = {
+  cwd: string;
   ui?: {
     notify(message: string, type?: Notification["type"]): void;
     select?(title: string, options: string[]): Promise<string | undefined>;
@@ -125,13 +127,20 @@ function commandFor(host: FakeExtensionHost): CommandRegistration {
 function registerTestHook(
   host: FakeExtensionHost,
   settingsStore?: QualitySettingsStore,
+  repositoryRulesStore?: RepositoryCodeQualityRulesStore,
 ): void {
+  if (repositoryRulesStore) {
+    qualityHookEntrypoint.registerBeneCommand(host.api, settingsStore, repositoryRulesStore);
+    return;
+  }
   qualityHook(host.api, settingsStore, () => []);
 }
 
 
+
 function commandContext(host: FakeExtensionHost): CommandContext {
   return {
+    cwd: process.cwd(),
     ui: {
       notify: (message, type = "info") => {
         host.notifications.push({ message, type });
@@ -144,15 +153,18 @@ function menuContext(
   host: FakeExtensionHost,
   choice: string,
   value?: string,
+  cwd = process.cwd(),
+  choices: string[] = [],
 ): CommandContext {
   return {
+    cwd,
     ui: {
       notify: (message, type = "info") => {
         host.notifications.push({ message, type });
       },
       select: async (_title, options) => {
         host.selectOptions.push(options);
-        return choice;
+        return choices.shift() ?? choice;
       },
       input: async () => value,
       editor: async (_title, prefill) => {
@@ -310,6 +322,48 @@ describe("bene-quality", () => {
 
     expect(host.selectOptions[0]).toContain("Customize code quality rules");
     expect(host.selectOptions[1]).toContain("python");
+  });
+
+  test("marks repository rules and asks for confirmation before persisting", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
+    temporaryDirectories.push(directory);
+    const installed = join(directory, "installed");
+    await mkdir(installed);
+    await writeFile(
+      join(installed, "bash.yml"),
+      "rules:\n  - id: no-dynamic-eval\n    languages: [bash]\n    pattern: eval(...)\n",
+    );
+    const repositoryRulesStore = new RepositoryCodeQualityRulesStore(
+      installed,
+      async () => ({ code: 0, stdout: "", stderr: "" }),
+    );
+    const host = createFakeExtensionHost();
+    registerTestHook(host, undefined, repositoryRulesStore);
+
+    await commandFor(host).handler(
+      "",
+      menuContext(
+        host,
+        "Persist code quality rules in this repository",
+        undefined,
+        directory,
+        [
+          "Persist code quality rules in this repository",
+          "[ ] bash.yml:no-dynamic-eval",
+          "Done",
+          "Confirm",
+        ],
+      ),
+    );
+    expect(host.selectOptions[1]).toContain("[ ] bash.yml:no-dynamic-eval");
+    expect(host.selectOptions[2]).toContain("[x] bash.yml:no-dynamic-eval");
+    expect(host.selectOptions[3]).toEqual(["Confirm", "Cancel"]);
+    await expect(readFile(join(directory, ".bene", "code-quality-rules", "bash.yml"), "utf8")).resolves.toContain(
+      "id: no-dynamic-eval",
+    );
+    expect(host.notifications).toEqual([
+      { message: "Persisted selected code quality rules in this repository", type: "info" },
+    ]);
   });
 
   test("opens a portable settings menu and applies the selected value", async () => {

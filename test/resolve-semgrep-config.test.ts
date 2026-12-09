@@ -2,7 +2,11 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { findRepositorySemgrepConfig, resolveSemgrepConfig } from "../src/resolve-semgrep-config.ts";
+import {
+  findRepositorySemgrepConfig,
+  resolveRepositoryCodeQualityRulesPath,
+  resolveSemgrepConfig,
+} from "../src/resolve-semgrep-config.ts";
 
 const temporaryDirectories: string[] = [];
 
@@ -64,6 +68,38 @@ describe("resolveSemgrepConfig", () => {
 
     expect(resolveSemgrepConfig(directory, "src/main.py", "/hook/semgrep-rules")).toBe(
       repositoryRules,
+    );
+  });
+
+  test.each([".bene/code-quality-rules", ".semgrep-rules", ".code-quality-rules"])(
+    "recognizes repository code quality rules in %s",
+    async (candidate) => {
+      const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+      temporaryDirectories.push(directory);
+      const rulesDirectory = join(directory, candidate);
+      await mkdir(rulesDirectory, { recursive: true });
+      await writeFile(join(rulesDirectory, "python.yml"), "rules: []");
+
+      expect(findRepositorySemgrepConfig(directory)).toBe(rulesDirectory);
+    },
+  );
+
+  test("uses the first existing repository rules directory for persistence", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    const rulesDirectory = join(directory, ".code-quality-rules");
+    await mkdir(rulesDirectory);
+
+    expect(resolveRepositoryCodeQualityRulesPath(directory)).toBe(rulesDirectory);
+  });
+
+  test("defaults persistence to .bene/code-quality-rules", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    await writeFile(join(directory, ".semgrep-rules"), "not a directory");
+
+    expect(resolveRepositoryCodeQualityRulesPath(directory)).toBe(
+      join(directory, ".bene", "code-quality-rules"),
     );
   });
 
