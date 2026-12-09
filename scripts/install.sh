@@ -31,7 +31,7 @@ install_bundled_hook() {
     rm -f "$stale_path"
   done
   bun build "$source_dir/$source_name" \
-    --target bun \
+    --target node \
     --format esm \
     --outfile "$destination_dir/$output_name" >/dev/null
 }
