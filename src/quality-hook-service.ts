@@ -4,7 +4,8 @@ import type { QualitySettings } from "./quality-settings.ts";
 import { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 import { checkSourceCodePath } from "./check-source-code-path.ts";
 import { resolveSemgrepConfig } from "./resolve-semgrep-config.ts";
-import { SemgrepRuleStore } from "./semgrep-rule-store/index.ts";
+import { executeLizard } from "./external-tools/lizard/executor.ts";
+import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
 import type { QualityApi } from "./quality-api.ts";
 import type { ToolContext } from "./tool-context.ts";
 import type { ToolResultEvent } from "./tool-result-event.ts";
@@ -75,29 +76,15 @@ export class QualityHookService {
       this.semgrepRulesPath,
       this.semgrepRuleStore.getCustomizedRulesPath(),
     );
-    const checks = await Promise.all(
-      [
-        {
-          command: "lizard",
-          args: [
-            "-C",
-            String(settings.maxComplexity),
-            "-L",
-            String(settings.maxFunctionLength),
-            "-a",
-            String(settings.maxArguments),
-            path,
-          ],
-        },
-        {
-          command: "semgrep",
-          args: ["--config", semgrepConfig, path],
-        },
-      ].map(async ({ command, args }) => ({
-        command,
-        result: await api.exec(command, args, { cwd: context.cwd }),
+    const checks = await Promise.all([
+      executeLizard(api, settings, path, context.cwd).then((result) => ({
+        command: "lizard",
+        result,
       })),
-    );
+      api
+        .exec("semgrep", ["--config", semgrepConfig, path], { cwd: context.cwd })
+        .then((result) => ({ command: "semgrep", result })),
+    ]);
     const failures = checks.filter(({ result }) => result.code !== 0);
     if (failures.length === 0) {
       this.breaker.resetCircuitBreakerFailures(session, context.cwd, path);

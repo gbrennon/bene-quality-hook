@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SemgrepRuleStore } from "../src/semgrep-rule-store/index.ts";
+import { SemgrepRuleStore } from "../../../src/external-tools/semgrep/rule-store/index.ts";
 
 const temporaryDirectories: string[] = [];
 

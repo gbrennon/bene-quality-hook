@@ -3,7 +3,7 @@ import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promise
 import { basename, join } from "node:path";
 import { parse, stringify } from "yaml";
 import { resolveRepositoryCodeQualityRulesPath } from "./resolve-semgrep-config.ts";
-import { executeSemgrep, validateAndPersist, type SemgrepExec } from "./semgrep-rule-store/validation.ts";
+import { executeSemgrep, validateAndPersist, type SemgrepExec } from "./external-tools/semgrep/rule-store/validation.ts";
 
 export type RepositoryCodeQualityRule = {
   key: string;
