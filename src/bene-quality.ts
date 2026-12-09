@@ -29,8 +29,8 @@ import {
 } from "./quality-settings.ts";
 import { getQualityMenuItems } from "./presentation/quality-menu.ts";
 export { CircuitBreakerStore } from "./circuit-breaker-store.ts";
-export type { CircuitBreakerOptions } from "./circuit-breaker-options.ts";
-export type { BreakerRecord } from "./breaker-record.ts";
+export type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
+export type { BreakerRecord } from "./circuit-breaker/record.ts";
 export { checkSourceCodePath } from "./check-source-code-path.ts";
 export type { QualityApi } from "./quality-api.ts";
 export { QualityHookService } from "./quality-hook-service.ts";
