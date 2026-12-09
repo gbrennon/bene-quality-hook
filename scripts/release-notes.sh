@@ -2,6 +2,7 @@
 set -euo pipefail
 
 root_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root_dir"
 git_cliff_command="${GIT_CLIFF_COMMAND:-git-cliff}"
 
 if [[ "$#" -lt 1 || "$#" -gt 2 ]]; then
