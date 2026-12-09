@@ -28,3 +28,31 @@ jobs:
         uses: ./.forgejo/actions/push-release-tag
         with:
           tag: ${{ steps.release.outputs.tag }}
+      - name: Dispatch release publication workflows
+        shell: bash
+        env:
+          API_URL: ${{ github.api_url }}
+          REPOSITORY: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          SOURCE_REF: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+          for workflow in \
+            create-codeberg-release.yml \
+            create-github-release.yml \
+            publish-npm.yml
+          do
+            payload="$(jq -n \
+              --arg ref "$TAG" \
+              --arg ref_name "$TAG" \
+              --arg source_ref "$SOURCE_REF" \
+              '{ref: $ref, inputs: {ref_name: $ref_name, source_ref: $source_ref}}')"
+            curl --fail-with-body --silent --show-error \
+              --request POST \
+              --header "Accept: application/json" \
+              --header "Content-Type: application/json" \
+              --header "Authorization: token $TOKEN" \
+              --data "$payload" \
+              "$API_URL/repos/$REPOSITORY/actions/workflows/$workflow/dispatches"
+          done
