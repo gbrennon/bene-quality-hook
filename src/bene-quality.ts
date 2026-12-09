@@ -8,7 +8,7 @@ import type { ToolResultEvent as QualityToolResultEvent } from "./tool-result-ev
 import { QualityHookService } from "./quality-hook-service.ts";
 import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
 import { executeSemgrep } from "./external-tools/semgrep/rule-store/validation.ts";
-import { RepositoryCodeQualityRulesStore } from "./repository-code-quality-rules-store.ts";
+import { RepositoryCodeQualityRulesStore } from "./external-tools/semgrep/repository-code-quality-rules-store.ts";
 import {
   isRepositoryQualitySettingKey,
   RepositoryQualitySettingsStore,
