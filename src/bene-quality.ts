@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import type {
   ExtensionAPI,
   ToolResultEvent as PiToolResultEvent,
@@ -5,6 +6,8 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import type { ToolResultEvent as QualityToolResultEvent } from "./tool-result-event.ts";
 import { QualityHookService } from "./quality-hook-service.ts";
+import { SemgrepRuleStore } from "./semgrep-rule-store/index.ts";
+import { executeSemgrep } from "./semgrep-rule-store/validation.ts";
 import {
   findMissingQualityTools,
   formatMissingQualityToolsMessage,
@@ -61,7 +64,8 @@ type QualityCommand =
   | { kind: "show" }
   | { kind: "menu" }
   | { kind: "set"; key: QualitySettingKey; value: string }
-  | { kind: "reset"; key?: QualitySettingKey };
+  | { kind: "reset"; key?: QualitySettingKey }
+  | { kind: "semgrep"; action: "show" | "edit" | "reset"; language?: string };
 type CompletionItem = {
   value: string;
   label: string;
@@ -97,6 +101,7 @@ const COMMAND_COMPLETIONS: CompletionItem[] = [
   { value: "show", label: "show", description: "Show resolved settings" },
   { value: "set", label: "set", description: "Change one setting" },
   { value: "reset", label: "reset", description: "Reset one or all settings" },
+  { value: "semgrep", label: "semgrep", description: "Customize bundled Semgrep rules" },
 ];
 const SETTING_COMPLETIONS: CompletionItem[] = RESET_OPTIONS.map((key) => ({
   value: key,
@@ -222,7 +227,14 @@ function parseCommand(args: string): QualityCommand {
   if (command === "") return { kind: "menu" };
   if (command === "show") return { kind: "show" };
   if (command === "menu") return { kind: "menu" };
-
+  const semgrepMatch = /^semgrep\s+(show|edit|reset)(?:\s+(\S+))?$/.exec(command);
+  if (semgrepMatch) {
+    const action = semgrepMatch[1] as "show" | "edit" | "reset";
+    const language = semgrepMatch[2];
+    if (action === "edit" && !language) throw new Error("semgrep edit requires a language");
+    if (action === "show" && !language) throw new Error("semgrep show requires a language");
+    return { kind: "semgrep", action, language };
+  }
   const setMatch = /^set(?:\s+(\S+)(?:\s+([\s\S]*))?)?$/.exec(command);
   if (setMatch) {
     const rawKey = setMatch[1];
@@ -316,12 +328,55 @@ async function handleMenu(
   await showSettings(context, settingsStore, `Set ${key}=${settingValue(key, settings)}`);
 }
 
+async function handleSemgrepCommand(
+  command: Extract<QualityCommand, { kind: "semgrep" }>,
+  context: NotificationContext,
+  store: SemgrepRuleStore,
+): Promise<void> {
+  if (command.action === "show" && !command.language) {
+    notify(context, (await store.listCustomized()).join("\n") || "No customized Semgrep rules", "info");
+    return;
+  }
+  if (command.action === "reset" && !command.language) {
+    await store.reset();
+    notify(context, "Reset all customized Semgrep rules", "info");
+    return;
+  }
+  const languageFile = `${command.language}.yml`;
+  if (command.action === "reset") {
+    await store.reset(languageFile);
+    notify(context, `Reset customized Semgrep rules for ${command.language}`, "info");
+    return;
+  }
+  if (command.action === "show") {
+    notify(context, await store.read(languageFile), "info");
+    return;
+  }
+  const editor = context.ui?.editor?.bind(context.ui);
+  if (!editor) {
+    notify(context, "Semgrep customization requires Pi/OMP editor support", "error");
+    return;
+  }
+  const content = await editor(
+    `Edit Semgrep rules: ${command.language}`,
+    await store.read(languageFile),
+  );
+  if (content === undefined) return;
+  await store.saveValidated(languageFile, content, executeSemgrep);
+  notify(context, `Saved customized Semgrep rules for ${command.language}`, "info");
+}
+
 async function handleCommand(
   command: QualityCommand,
   context: NotificationContext,
   settingsStore: QualitySettingsStore,
   service: QualityHookService,
+  semgrepStore: SemgrepRuleStore,
 ): Promise<void> {
+  if (command.kind === "semgrep") {
+    await handleSemgrepCommand(command, context, semgrepStore);
+    return;
+  }
   if (command.kind === "show") {
     await showSettings(context, settingsStore);
     return;
@@ -348,13 +403,16 @@ export function registerBeneCommand(
   settingsStore = new QualitySettingsStore(),
 ): QualityHookService {
   const settings = settingsStore.load();
-  const service = new QualityHookService({ settings });
+  const semgrepStore = new SemgrepRuleStore({
+    installedRulesPath: fileURLToPath(new URL("./semgrep-rules", import.meta.url)),
+  });
+  const service = new QualityHookService({ settings, semgrepRuleStore: semgrepStore });
   pi.registerCommand("bene", {
     description: "Inspect or change Bene quality hook settings",
     getArgumentCompletions,
     handler: async (args, context) => {
       try {
-        await handleCommand(parseCommand(args), context, settingsStore, service);
+        await handleCommand(parseCommand(args), context, settingsStore, service, semgrepStore);
       } catch (error) {
         notify(context, error instanceof Error ? error.message : String(error), "error");
       }

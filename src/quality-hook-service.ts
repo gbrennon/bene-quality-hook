@@ -4,6 +4,7 @@ import type { QualitySettings } from "./quality-settings.ts";
 import { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 import { checkSourceCodePath } from "./check-source-code-path.ts";
 import { resolveSemgrepConfig } from "./resolve-semgrep-config.ts";
+import { SemgrepRuleStore } from "./semgrep-rule-store/index.ts";
 import type { QualityApi } from "./quality-api.ts";
 import type { ToolContext } from "./tool-context.ts";
 import type { ToolResultEvent } from "./tool-result-event.ts";
@@ -14,17 +15,21 @@ const DEFAULT_SEMGREP_RULES_PATH = fileURLToPath(new URL("./semgrep-rules", impo
 export interface QualityHookServiceOptions {
   breaker?: CircuitBreakerStore;
   semgrepRulesPath?: string;
+  semgrepRuleStore?: SemgrepRuleStore;
   settings?: QualitySettings;
 }
 
 export class QualityHookService {
   private breaker: CircuitBreakerStore;
   private readonly semgrepRulesPath: string;
+  private readonly semgrepRuleStore: SemgrepRuleStore;
   private settings: QualitySettings;
 
   public constructor(options: QualityHookServiceOptions = {}) {
     this.breaker = options.breaker ?? new CircuitBreakerStore();
     this.semgrepRulesPath = options.semgrepRulesPath ?? DEFAULT_SEMGREP_RULES_PATH;
+    this.semgrepRuleStore =
+      options.semgrepRuleStore ?? new SemgrepRuleStore({ installedRulesPath: this.semgrepRulesPath });
     this.settings = options.settings ?? DEFAULT_QUALITY_SETTINGS;
   }
 
@@ -60,7 +65,12 @@ export class QualityHookService {
       );
     }
 
-    const semgrepConfig = resolveSemgrepConfig(context.cwd, path, this.semgrepRulesPath);
+    const semgrepConfig = resolveSemgrepConfig(
+      context.cwd,
+      path,
+      this.semgrepRulesPath,
+      this.semgrepRuleStore.getCustomizedRulesPath(),
+    );
     const checks = await Promise.all(
       [
         {

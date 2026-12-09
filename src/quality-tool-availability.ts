@@ -1,5 +1,7 @@
-type CommandAvailability = (command: string) => string | null;
+import { accessSync, constants } from "node:fs";
+import { delimiter, join } from "node:path";
 
+type CommandAvailability = (command: string) => string | null;
 export type QualityToolAvailabilityOptions = {
   which?: CommandAvailability;
 };
@@ -14,7 +16,18 @@ const MANUAL_INSTALL_COMMANDS: Record<string, string> = {
   semgrep: "python3 -m pip install --user semgrep",
 };
 
-const defaultWhich: CommandAvailability = (command) => Bun.which(command);
+const defaultWhich: CommandAvailability = (command) => {
+  for (const directory of (process.env.PATH ?? "").split(delimiter)) {
+    const candidate = join(directory, command);
+    try {
+      accessSync(candidate, constants.X_OK);
+      return candidate;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+};
 
 export function findMissingQualityTools(
   options: QualityToolAvailabilityOptions = {},

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resolveSemgrepConfig } from "../src/resolve-semgrep-config.ts";
+import { findRepositorySemgrepConfig, resolveSemgrepConfig } from "../src/resolve-semgrep-config.ts";
 
 const temporaryDirectories: string[] = [];
 
@@ -64,6 +64,25 @@ describe("resolveSemgrepConfig", () => {
 
     expect(resolveSemgrepConfig(directory, "src/main.py", "/hook/semgrep-rules")).toBe(
       repositoryRules,
+    );
+  });
+
+  test("finds no repository config when candidates are absent", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+
+    expect(findRepositorySemgrepConfig(directory)).toBeUndefined();
+  });
+
+  test("prefers customized bundled rules when repository config is absent", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    const customizedRules = join(directory, "customized");
+    await mkdir(customizedRules);
+    await writeFile(join(customizedRules, "python.yml"), "rules: []");
+
+    expect(resolveSemgrepConfig(directory, "src/main.py", "/hook/semgrep-rules", customizedRules)).toBe(
+      join(customizedRules, "python.yml"),
     );
   });
 

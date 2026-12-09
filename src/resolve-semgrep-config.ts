@@ -42,19 +42,30 @@ const BUNDLED_RULES_BY_EXTENSION: Readonly<Record<string, string>> = {
   sh: "bash.yml",
 };
 
-export function resolveSemgrepConfig(
-  cwd: string,
-  sourcePath: string,
-  fallbackRulesPath: string,
-): string {
+export function findRepositorySemgrepConfig(cwd: string): string | undefined {
   for (const candidate of SEMGREP_CONFIG_CANDIDATES) {
     const candidatePath = join(cwd, candidate);
     if (containsSemgrepRules(candidatePath)) return candidatePath;
   }
+  return undefined;
+}
+
+export function resolveSemgrepConfig(
+  cwd: string,
+  sourcePath: string,
+  fallbackRulesPath: string,
+  customizedRulesPath?: string,
+): string {
+  const repositoryConfig = findRepositorySemgrepConfig(cwd);
+  if (repositoryConfig !== undefined) return repositoryConfig;
 
   const extensionStart = sourcePath.lastIndexOf(".");
   const extension = extensionStart >= 0 ? sourcePath.slice(extensionStart + 1).toLowerCase() : "";
   const bundledRulesFile = BUNDLED_RULES_BY_EXTENSION[extension] || "default.yml";
+  if (customizedRulesPath !== undefined) {
+    const customizedFile = join(customizedRulesPath, bundledRulesFile);
+    if (existsSync(customizedFile)) return customizedFile;
+  }
   return join(fallbackRulesPath, bundledRulesFile);
 }
 
