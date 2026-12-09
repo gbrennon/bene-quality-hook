@@ -27,7 +27,7 @@ import {
   type QualitySettingKey,
   type QualitySettings,
 } from "./quality-settings.ts";
-
+import { getPiQualityMenuItems } from "./presentation/pi/quality-menu.ts";
 export { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 export type { CircuitBreakerOptions } from "./circuit-breaker-options.ts";
 export type { BreakerRecord } from "./breaker-record.ts";
@@ -88,26 +88,6 @@ type CompletionItem = {
   description?: string;
 };
 
-const MENU_ACTIONS = [
-  "Show current settings",
-  "Customize code quality rules",
-  "Persist code quality rules in this repository",
-  "Customize quality settings in this repository",
-  "Set max-complexity",
-  "Set max-function-length",
-  "Set max-arguments",
-  "Set circuit-breaker-threshold",
-  "Set circuit-breaker-state-path",
-  "Reset a setting",
-  "Reset all settings",
-];
-const MENU_SETTING_KEYS: Readonly<Record<string, QualitySettingKey>> = {
-  "Set max-complexity": "max-complexity",
-  "Set max-function-length": "max-function-length",
-  "Set max-arguments": "max-arguments",
-  "Set circuit-breaker-threshold": "circuit-breaker-threshold",
-  "Set circuit-breaker-state-path": "circuit-breaker-state-path",
-};
 const RESET_OPTIONS: QualitySettingKey[] = [
   "max-complexity",
   "max-function-length",
@@ -485,55 +465,60 @@ async function handleMenu(
     return;
   }
 
-  const action = await select("Bene quality settings", MENU_ACTIONS);
-  if (!action) return;
-  if (action === "Show current settings") {
-    await showSettings(context, settingsStore);
-    return;
-  }
-  if (action === "Customize code quality rules") {
-    await handleRuleCustomizationMenu(context, semgrepStore);
-    return;
-  }
-  if (action === "Persist code quality rules in this repository") {
-    await handleRepositoryRulePersistenceMenu(context, repositoryRulesStore);
-    return;
-  }
-  if (action === "Customize quality settings in this repository") {
-    await handleRepositorySettingsMenu(context, settingsStore, repositorySettingsStore);
-    return;
-  }
-  if (action === "Reset all settings") {
-    await applyReset(context, settingsStore, service);
-    return;
-  }
-  if (action === "Reset a setting") {
-    const key = await select("Reset which setting?", RESET_OPTIONS);
-    if (key && isQualitySettingKey(key)) {
-      await applyReset(context, settingsStore, service, key);
-    }
-    return;
-  }
+  const menuItems = getPiQualityMenuItems();
+  const selectedLabel = await select(
+    "Bene quality settings",
+    menuItems.map(({ label }) => label),
+  );
+  if (!selectedLabel) return;
+  const item = menuItems.find(({ label }) => label === selectedLabel);
+  if (!item) throw new Error(`Unknown settings menu action: ${selectedLabel}`);
 
-  const key = MENU_SETTING_KEYS[action];
-  if (!key) throw new Error(`Unknown settings menu action: ${action}`);
-  const current = settingsStore.load();
-  const prefill = key === "circuit-breaker-state-path"
-    ? current.circuitBreakerStatePath ?? ""
-    : String(settingValue(key, current));
-  const editor = context.ui?.editor?.bind(context.ui);
-  const input = context.ui?.input?.bind(context.ui);
-  if (!editor && !input) {
-    await showSettings(context, settingsStore);
-    return;
+  switch (item.action.kind) {
+    case "show-settings":
+      await showSettings(context, settingsStore);
+      return;
+    case "customize-rules":
+      await handleRuleCustomizationMenu(context, semgrepStore);
+      return;
+    case "persist-repository-rules":
+      await handleRepositoryRulePersistenceMenu(context, repositoryRulesStore);
+      return;
+    case "customize-repository-settings":
+      await handleRepositorySettingsMenu(context, settingsStore, repositorySettingsStore);
+      return;
+    case "reset-all-settings":
+      await applyReset(context, settingsStore, service);
+      return;
+    case "reset-setting": {
+      const key = await select("Reset which setting?", RESET_OPTIONS);
+      if (key && isQualitySettingKey(key)) {
+        await applyReset(context, settingsStore, service, key);
+      }
+      return;
+    }
+    case "set-setting": {
+      const { key } = item.action;
+      const current = settingsStore.load();
+      const prefill = key === "circuit-breaker-state-path"
+        ? current.circuitBreakerStatePath ?? ""
+        : String(settingValue(key, current));
+      const editor = context.ui?.editor?.bind(context.ui);
+      const input = context.ui?.input?.bind(context.ui);
+      if (!editor && !input) {
+        await showSettings(context, settingsStore);
+        return;
+      }
+      const rawValue = editor
+        ? await editor(`Set ${key}`, prefill)
+        : await input!(`Set ${key}`, prefill);
+      if (rawValue === undefined) return;
+      const settings = settingsStore.saveSetting(key, rawValue);
+      service.updateSettings(settings);
+      await showSettings(context, settingsStore, `Set ${key}=${settingValue(key, settings)}`);
+      return;
+    }
   }
-  const rawValue = editor
-    ? await editor(`Set ${key}`, prefill)
-    : await input!(`Set ${key}`, prefill);
-  if (rawValue === undefined) return;
-  const settings = settingsStore.saveSetting(key, rawValue);
-  service.updateSettings(settings);
-  await showSettings(context, settingsStore, `Set ${key}=${settingValue(key, settings)}`);
 }
 
 async function handleRulesCommand(
