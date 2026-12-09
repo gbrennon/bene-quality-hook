@@ -1,64 +1,79 @@
 # Bene Code Quality Hook
 
-This project installs the shared Bene quality hook for Pi and OMP.
+Bene is a shared post-tool quality hook for Pi and OMP. After a successful
+write or edit, it checks the modified source file with Lizard and Semgrep
+before the next change continues.
 
-## What it does
+## Quick start
 
-Bene is a shared quality hook for Pi and OMP. It observes completed tool
-results, runs Lizard and Semgrep for modified source files, and applies the
-configured rules before the next write or edit continues.
-The `/bene` command lets you inspect and change those settings without editing
-configuration files by hand.
-
-## Why Bene
-
-“Bene” is a short reference to the Bene Gesserit in David Lynch's 1984 film
-*Dune*. David Lynch is the author's favorite cinema director, and the name also
-fits the hook's disciplined, rule-driven behavior.
-
-## Prerequisites
-
-The hook requires `lizard` and `semgrep` on `PATH`. It detects missing commands
-but never installs them automatically. If either is missing, Bene explains what
-to install and leaves quality enforcement disabled.
-Python 3 with pip is needed for the manual Lizard and Semgrep setup. Bun is
-required only for the repository's local installer and contributor test
-commands.
-
-```bash
-lizard --version
-semgrep --version
-```
-Manual Lizard and Semgrep setup:
-
-```bash
-python3 -m pip install --user lizard
-python3 -m pip install --user semgrep
-```
-
-Ensure Python's user-bin directory is on `PATH` after installation.
-
-## Install
-
-Published package:
+Install the published package in the host you use:
 
 ```bash
 pi install npm:@gbrennon/bene-code-quality-hook
 omp install @gbrennon/bene-code-quality-hook
 ```
 
-From a checkout, `./scripts/install.sh` replaces the loose hook files for both
-hosts. See [Usage](docs/USAGE.md) for local installation, configuration, and
-quality-check details.
+Bene requires `lizard` and `semgrep` on `PATH`. Check the tools before starting
+Pi or OMP:
+
+```bash
+lizard --version
+semgrep --version
+```
+
+If either command is missing, install the missing tool with Python and restart
+the host:
+
+```bash
+python3 -m pip install --user lizard
+python3 -m pip install --user semgrep
+```
+
+See [Usage](docs/USAGE.md) for local installation, configuration scopes,
+repository overrides, rule selection, and troubleshooting.
+
+## Install from a checkout
+
+The local installer replaces the Bene files for both hosts:
+
+```bash
+./scripts/install.sh
+```
+
+For a disposable development entrypoint that registers `/bene` without the
+automatic `tool_result` hook, use:
+
+```bash
+./scripts/dev.sh install
+./scripts/dev.sh status
+./scripts/dev.sh uninstall
+```
+
+## What Bene checks
+
+- **Lizard** enforces complexity, function length, and argument limits.
+- **Semgrep** applies language-specific bundled rules or repository rules.
+- **Circuit breaking** stops repeated failures for one file until a read or a
+  successful check resets that file's failure state.
+
+Bene chooses repository-local configuration before global configuration. The
+`/bene` command exposes both interactive and scriptable forms, so projects can
+keep their quality policy in `.bene/code-quality-hook.json` without changing a
+user's global defaults.
 
 ## Development and releases
 
-Run `bun run test:all` before opening a pull request. Codeberg is the
-authoritative repository and runs the workflows in `.forgejo/workflows/`.
-Codeberg Actions must be enabled for the repository and require a registered
-runner labeled `codeberg-small` or `codeberg-medium`.
+Run the complete local gate before opening a pull request:
 
-Release workflows create the Codeberg release, publish the npm package, and
-create the mirrored GitHub release using the `GH_RELEASE_TOKEN` secret. See
-[Contributing](CONTRIBUTING.md) for development conventions and
-[Usage](docs/USAGE.md) for release configuration.
+```bash
+bun run test:all
+```
+
+Codeberg is the authoritative repository and runs the workflows in
+`.forgejo/workflows/`. See [Release](docs/RELEASE.md) for the release process
+and required secrets. See [Usage](docs/USAGE.md) for operational configuration.
+
+## Why Bene
+
+“Bene” is a short reference to the Bene Gesserit in David Lynch's 1984 film
+*Dune*. The name also fits the hook's disciplined, rule-driven behavior.
