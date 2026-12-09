@@ -167,4 +167,21 @@ describe("resolveSemgrepConfig", () => {
       join("/hook/semgrep-rules", "default.yml"),
     );
   });
+  test("resolves repository rules from the repository root of a nested cwd", async () => {
+    const root = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(root);
+    await mkdir(join(root, ".git"));
+    const repositoryRules = join(root, ".bene", "code-quality-rules");
+    await mkdir(repositoryRules, { recursive: true });
+    await writeFile(join(repositoryRules, "python.yml"), "rules: []");
+    const nested = join(root, "src", "nested");
+    await mkdir(nested, { recursive: true });
+
+    expect(resolveSemgrepConfig(nested, "main.py", "/hook/semgrep-rules")).toBe(
+      repositoryRules,
+    );
+    expect(resolveRepositoryCodeQualityRulesPath(nested)).toBe(
+      join(root, ".bene", "code-quality-rules"),
+    );
+  });
 });
