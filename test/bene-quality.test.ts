@@ -280,6 +280,7 @@ describe("bene-quality", () => {
       "circuit-breaker-state-path",
     ]);
     expect(completions?.("repo ")?.map((item) => item.value)).toEqual([
+      "menu",
       "show",
       "set",
       "reset",
@@ -354,6 +355,35 @@ describe("bene-quality", () => {
 
     expect(host.selectOptions[0]).toContain("Customize code quality rules");
     expect(host.selectOptions[1]).toContain("python");
+  });
+  test("customizes repository Lizard settings through the interactive menu", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
+    temporaryDirectories.push(directory);
+    await mkdir(join(directory, ".git"));
+    const host = createFakeExtensionHost();
+    registerTestHook(
+      host,
+      new QualitySettingsStore({
+        configPath: join(directory, "settings", "code-quality-hook.json"),
+      }),
+    );
+
+    await commandFor(host).handler(
+      "",
+      menuContext(
+        host,
+        "Customize quality settings in this repository",
+        "9",
+        directory,
+        ["Customize quality settings in this repository", "max-complexity"],
+      ),
+    );
+
+    expect(
+      JSON.parse(
+        await readFile(join(directory, ".bene", "code-quality-hook.json"), "utf8"),
+      ),
+    ).toEqual({ "max-complexity": 9 });
   });
 
   test("marks repository rules and asks for confirmation before persisting", async () => {
