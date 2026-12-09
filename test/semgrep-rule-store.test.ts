@@ -68,3 +68,15 @@ test("resets one customized rule", async () => {
 
   expect(await Bun.file(store.getCustomizedPath("python.yml")).exists()).toBe(false);
 });
+test("lists installed rule files in stable order", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bene-semgrep-store-"));
+  temporaryDirectories.push(directory);
+  const installed = join(directory, "installed");
+  await mkdir(installed);
+  await writeFile(join(installed, "typescript.yml"), "rules: []");
+  await writeFile(join(installed, "bash.yml"), "rules: []");
+  await writeFile(join(installed, "README.md"), "ignored");
+  const store = new SemgrepRuleStore({ installedRulesPath: installed, configRoot: join(directory, "config") });
+
+  expect(await store.listInstalled()).toEqual(["bash.yml", "typescript.yml"]);
+});
