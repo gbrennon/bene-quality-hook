@@ -10,6 +10,12 @@ import { SemgrepRuleStore } from "./semgrep-rule-store/index.ts";
 import { executeSemgrep } from "./semgrep-rule-store/validation.ts";
 import { RepositoryCodeQualityRulesStore } from "./repository-code-quality-rules-store.ts";
 import {
+  isRepositoryQualitySettingKey,
+  RepositoryQualitySettingsStore,
+  type RepositoryQualitySettingKey,
+} from "./repository-quality-settings-store.ts";
+import { resolveRepositoryRoot } from "./resolve-repository-root.ts";
+import {
   findMissingQualityTools,
   formatMissingQualityToolsMessage,
   type QualityToolAvailabilityOptions,
@@ -34,6 +40,12 @@ export {
   type QualitySettings,
   type QualitySettingsStoreOptions,
 } from "./quality-settings.ts";
+export {
+  isRepositoryQualitySettingKey,
+  RepositoryQualitySettingsStore,
+  type RepositoryQualitySettingKey,
+} from "./repository-quality-settings-store.ts";
+export { resolveRepositoryRoot } from "./resolve-repository-root.ts";
 export type { ToolContext } from "./tool-context.ts";
 export type { ToolResultEvent } from "./tool-result-event.ts";
 
@@ -68,6 +80,7 @@ type QualityCommand =
   | { kind: "menu" }
   | { kind: "set"; key: QualitySettingKey; value: string }
   | { kind: "reset"; key?: QualitySettingKey }
+  | { kind: "repo"; action: "show" | "set" | "reset"; key?: RepositoryQualitySettingKey; value?: string }
   | { kind: "rules"; action: "show" | "edit" | "reset"; language?: string };
 type CompletionItem = {
   value: string;
@@ -108,6 +121,16 @@ const COMMAND_COMPLETIONS: CompletionItem[] = [
   { value: "reset", label: "reset", description: "Reset one or all settings" },
   { value: "rules", label: "rules", description: "Customize bundled code quality rules" },
 ];
+const REPOSITORY_COMMAND_COMPLETIONS: CompletionItem[] = [
+  { value: "show", label: "show", description: "Show repository settings" },
+  { value: "set", label: "set", description: "Change one repository setting" },
+  { value: "reset", label: "reset", description: "Reset one or all repository settings" },
+];
+const REPOSITORY_SETTING_COMPLETIONS: CompletionItem[] = [
+  "max-complexity",
+  "max-function-length",
+  "max-arguments",
+].map((key) => ({ value: key, label: key }));
 const SETTING_COMPLETIONS: CompletionItem[] = RESET_OPTIONS.map((key) => ({
   value: key,
   label: key,
@@ -201,8 +224,25 @@ function getArgumentCompletions(prefix: string): CompletionItem[] | null {
   }
 
   const command = normalized.slice(0, separator);
+  const remainder = normalized.slice(separator + 1).trimStart();
+  if (command === "repo") {
+    const repositorySeparator = remainder.indexOf(" ");
+    if (repositorySeparator < 0) {
+      const matches = REPOSITORY_COMMAND_COMPLETIONS.filter((item) =>
+        item.value.startsWith(remainder),
+      );
+      return matches.length > 0 ? matches : null;
+    }
+    const repositoryCommand = remainder.slice(0, repositorySeparator);
+    if (repositoryCommand !== "set" && repositoryCommand !== "reset") return null;
+    const settingPrefix = remainder.slice(repositorySeparator + 1).trimStart();
+    const matches = REPOSITORY_SETTING_COMPLETIONS.filter((item) =>
+      item.value.startsWith(settingPrefix),
+    );
+    return matches.length > 0 ? matches : null;
+  }
   if (command !== "set" && command !== "reset") return null;
-  const settingPrefix = normalized.slice(separator + 1).trimStart();
+  const settingPrefix = remainder;
   const matches = SETTING_COMPLETIONS.filter((item) =>
     item.value.startsWith(settingPrefix),
   );
@@ -214,6 +254,34 @@ function parseCommand(args: string): QualityCommand {
   if (command === "") return { kind: "menu" };
   if (command === "show") return { kind: "show" };
   if (command === "menu") return { kind: "menu" };
+  const repositoryMatch =
+    /^repo(?:\s+(show|set|reset)(?:\s+(\S+)(?:\s+([\s\S]*))?)?)?$/.exec(command);
+  if (repositoryMatch) {
+    const action = repositoryMatch[1] as "show" | "set" | "reset" | undefined;
+    if (!action) throw new Error("Usage: /bene repo [show|set <key> <value>|reset [<key>]]");
+    const rawKey = repositoryMatch[2];
+    if (action === "show") {
+      if (rawKey || repositoryMatch[3]) throw new Error("repo show does not accept arguments");
+      return { kind: "repo", action };
+    }
+    if (rawKey !== undefined && !isRepositoryQualitySettingKey(rawKey)) {
+      throw new Error(`Unknown repository quality setting: ${rawKey}`);
+    }
+    if (action === "reset") {
+      if (repositoryMatch[3]) throw new Error("repo reset accepts only an optional key");
+      return { kind: "repo", action, key: rawKey as RepositoryQualitySettingKey | undefined };
+    }
+    const value = repositoryMatch[3]?.trim() ?? "";
+    if (!value) throw new Error(`Missing value for ${rawKey || "(missing key)"}`);
+    if (!rawKey) throw new Error("Missing repository quality setting key");
+    if (/\s/.test(value)) throw new Error(`${rawKey} expects one decimal integer value`);
+    return {
+      kind: "repo",
+      action,
+      key: rawKey as RepositoryQualitySettingKey,
+      value,
+    };
+  }
   const rulesMatch = /^rules\s+(show|edit|reset)(?:\s+(\S+))?$/.exec(command);
   if (rulesMatch) {
     const action = rulesMatch[1] as "show" | "edit" | "reset";
@@ -247,7 +315,7 @@ function parseCommand(args: string): QualityCommand {
   }
 
   throw new Error(
-    "Usage: /bene [show|menu|set <key> <value>|reset [<key>]]",
+    "Usage: /bene [show|menu|set <key> <value>|reset [<key>]|repo <show|set|reset>]",
   );
 }
 
@@ -444,6 +512,52 @@ async function handleRulesCommand(
   notify(context, `Saved customized code quality rules for ${command.language}`, "info");
 }
 
+async function handleRepositorySettingsCommand(
+  command: Extract<QualityCommand, { kind: "repo" }>,
+  context: NotificationContext,
+  settingsStore: QualitySettingsStore,
+  repositorySettingsStore: RepositoryQualitySettingsStore,
+): Promise<void> {
+  const repositoryRoot = resolveRepositoryRoot(context.cwd);
+  if (!repositoryRoot) {
+    notify(context, "Repository settings require a path inside a Git repository", "error");
+    return;
+  }
+
+  if (command.action === "set") {
+    await repositorySettingsStore.saveSetting(
+      repositoryRoot,
+      command.key!,
+      command.value!,
+    );
+    notify(
+      context,
+      `Set repository ${command.key}=${command.value} (${repositorySettingsStore.getConfigPath(repositoryRoot)})`,
+      "info",
+    );
+    return;
+  }
+
+  if (command.action === "reset") {
+    await repositorySettingsStore.reset(repositoryRoot, command.key);
+    notify(
+      context,
+      command.key
+        ? `Reset repository ${command.key}`
+        : "Reset all repository quality settings",
+      "info",
+    );
+    return;
+  }
+
+  const settings = repositorySettingsStore.load(repositoryRoot, settingsStore.load());
+  notify(
+    context,
+    formatSettings(settings, repositorySettingsStore.getConfigPath(repositoryRoot)),
+    "info",
+  );
+}
+
 async function handleCommand(
   command: QualityCommand,
   context: NotificationContext,
@@ -451,7 +565,12 @@ async function handleCommand(
   service: QualityHookService,
   semgrepStore: SemgrepRuleStore,
   repositoryRulesStore: RepositoryCodeQualityRulesStore,
+  repositorySettingsStore: RepositoryQualitySettingsStore,
 ): Promise<void> {
+  if (command.kind === "repo") {
+    await handleRepositorySettingsCommand(command, context, settingsStore, repositorySettingsStore);
+    return;
+  }
   if (command.kind === "rules") {
     await handleRulesCommand(command, context, semgrepStore);
     return;
@@ -483,12 +602,22 @@ export function registerBeneCommand(
   repositoryRulesStore = new RepositoryCodeQualityRulesStore(
     fileURLToPath(new URL("./semgrep-rules", import.meta.url)),
   ),
+  repositorySettingsStore = new RepositoryQualitySettingsStore(),
 ): QualityHookService {
   const settings = settingsStore.load();
   const semgrepStore = new SemgrepRuleStore({
     installedRulesPath: fileURLToPath(new URL("./semgrep-rules", import.meta.url)),
   });
-  const service = new QualityHookService({ settings, semgrepRuleStore: semgrepStore });
+  const service = new QualityHookService({
+    settings,
+    semgrepRuleStore: semgrepStore,
+    settingsResolver: (cwd) => {
+      const repositoryRoot = resolveRepositoryRoot(cwd);
+      return repositoryRoot
+        ? repositorySettingsStore.load(repositoryRoot, settingsStore.load())
+        : settingsStore.load();
+    },
+  });
   pi.registerCommand("bene", {
     description: "Inspect or change Bene quality hook settings",
     getArgumentCompletions,
@@ -501,6 +630,7 @@ export function registerBeneCommand(
           service,
           semgrepStore,
           repositoryRulesStore,
+          repositorySettingsStore,
         );
       } catch (error) {
         notify(context, error instanceof Error ? error.message : String(error), "error");
