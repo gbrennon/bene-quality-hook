@@ -98,6 +98,37 @@ afterEach(async () => {
       ["--config", join(fallbackRules, "python.yml"), "src/main.py"],
     ]);
   });
+  test("resolves repository-specific quality limits for each event", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    const calls: string[][] = [];
+    const service = new QualityHookService({
+      semgrepRulesPath: join(directory, "hook-rules"),
+      settingsResolver: () => ({
+        maxComplexity: 11,
+        maxFunctionLength: 90,
+        maxArguments: 3,
+        circuitBreakerThreshold: 3,
+      }),
+    });
+
+    await service.processToolResultEvent(
+      {
+        exec: async (command: string, args: string[]) => {
+          calls.push([command, ...args]);
+          return { code: 0, stdout: "", stderr: "" };
+        },
+      },
+      {
+        toolName: "write",
+        input: { path: "src/main.py" },
+        content: [],
+      },
+      { cwd: directory },
+    );
+
+    expect(calls[0]).toEqual(["lizard", "-C", "11", "-L", "90", "-a", "3", "src/main.py"]);
+  });
 
   test("passes repository .semgrep rules before fallback rules", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
