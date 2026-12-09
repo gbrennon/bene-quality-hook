@@ -1,5 +1,10 @@
 ## [Unreleased]
 
+### Bug Fixes
+
+- Dispatch release workflows after tagging
+## [0.2.0] - 2026-12-09
+
 ### Features
 
 - **hook**: Add shared Pi and OMP code-quality extension
@@ -188,3 +193,4 @@
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - Ignore node modules
+- **changelog**: Update generated changelog
