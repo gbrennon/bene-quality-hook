@@ -279,6 +279,38 @@ describe("bene-quality", () => {
       "circuit-breaker-threshold",
       "circuit-breaker-state-path",
     ]);
+    expect(completions?.("repo ")?.map((item) => item.value)).toEqual([
+      "show",
+      "set",
+      "reset",
+    ]);
+    expect(completions?.("repo set m")?.map((item) => item.value)).toEqual([
+      "max-complexity",
+      "max-function-length",
+      "max-arguments",
+    ]);
+  });
+  test("persists repository-specific quality settings through the repo command", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-repo-command-"));
+    temporaryDirectories.push(directory);
+    await mkdir(join(directory, ".git"));
+    const host = createFakeExtensionHost();
+    registerTestHook(host, new QualitySettingsStore({
+      configPath: join(directory, "global", "code-quality-hook.json"),
+    }));
+    const context = { ...commandContext(host), cwd: directory };
+
+    await commandFor(host).handler("repo set max-complexity 9", context);
+    await commandFor(host).handler("repo show", context);
+    await dispatchWrite(host, directory);
+    expect(host.calls.find((call) => call.command === "lizard")?.args).toContain("9");
+
+    expect(host.notifications.at(-1)?.message).toContain("max-complexity=9");
+    expect(
+      JSON.parse(
+        await readFile(join(directory, ".bene", "code-quality-hook.json"), "utf8"),
+      ),
+    ).toEqual({ "max-complexity": 9 });
   });
   test("shows resolved settings as a read-only menu", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-entrypoint-"));
