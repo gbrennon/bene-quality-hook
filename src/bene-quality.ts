@@ -8,6 +8,7 @@ import type { ToolResultEvent as QualityToolResultEvent } from "./tool-result-ev
 import { QualityHookService } from "./quality-hook-service.ts";
 import { SemgrepRuleStore } from "./semgrep-rule-store/index.ts";
 import { executeSemgrep } from "./semgrep-rule-store/validation.ts";
+import { RepositoryCodeQualityRulesStore } from "./repository-code-quality-rules-store.ts";
 import {
   findMissingQualityTools,
   formatMissingQualityToolsMessage,
@@ -49,6 +50,7 @@ type SettingsPanelFactory = (
 ) => SettingsPanel;
 
 type NotificationContext = {
+  cwd: string;
   ui?: {
     notify(message: string, type?: "info" | "error"): void;
     select?(title: string, options: string[]): Promise<string | undefined>;
@@ -76,6 +78,7 @@ type CompletionItem = {
 const MENU_ACTIONS = [
   "Show current settings",
   "Customize code quality rules",
+  "Persist code quality rules in this repository",
   "Set max-complexity",
   "Set max-function-length",
   "Set max-arguments",
@@ -295,11 +298,60 @@ async function handleRuleCustomizationMenu(
   notify(context, `Saved customized ${selected} code quality rules`, "info");
 }
 
+async function handleRepositoryRulePersistenceMenu(
+  context: NotificationContext,
+  store: RepositoryCodeQualityRulesStore,
+): Promise<void> {
+  const select = context.ui?.select?.bind(context.ui);
+  if (!select) {
+    notify(context, "Repository rule persistence requires interactive UI support", "error");
+    return;
+  }
+  if (!context.cwd) {
+    notify(context, "Repository rule persistence requires an authoritative repository path", "error");
+    return;
+  }
+  const bundledRules = await store.listBundledRules();
+  if (bundledRules.length === 0) {
+    notify(context, "No bundled code quality rules are available", "error");
+    return;
+  }
+  const bundledByKey = new Map(bundledRules.map((rule) => [rule.key, rule]));
+  const selected = new Set(
+    (await store.listPersistedRuleKeys(context.cwd)).filter((key) => bundledByKey.has(key)),
+  );
+  const optionsByLabel = new Map<string, string>();
+  for (const rule of bundledRules) {
+    const label = `${selected.has(rule.key) ? "[x]" : "[ ]"} ${rule.languageFile}:${rule.id}`;
+    optionsByLabel.set(label, rule.key);
+  }
+  while (true) {
+    const labels = [...optionsByLabel.keys(), "Done", "Cancel"];
+    const choice = await select("Persist code quality rules in this repository", labels);
+    if (!choice || choice === "Cancel") return;
+    if (choice === "Done") break;
+    const key = optionsByLabel.get(choice);
+    if (!key) continue;
+    if (selected.has(key)) selected.delete(key);
+    else selected.add(key);
+    optionsByLabel.clear();
+    for (const rule of bundledRules) {
+      const label = `${selected.has(rule.key) ? "[x]" : "[ ]"} ${rule.languageFile}:${rule.id}`;
+      optionsByLabel.set(label, rule.key);
+    }
+  }
+  const confirmation = await select("Write selected rules to this repository?", ["Confirm", "Cancel"]);
+  if (confirmation !== "Confirm") return;
+  await store.persist(context.cwd, [...selected]);
+  notify(context, "Persisted selected code quality rules in this repository", "info");
+}
+
 async function handleMenu(
   context: NotificationContext,
   settingsStore: QualitySettingsStore,
   service: QualityHookService,
   semgrepStore: SemgrepRuleStore,
+  repositoryRulesStore: RepositoryCodeQualityRulesStore,
 ): Promise<void> {
   const select = context.ui?.select?.bind(context.ui);
   if (!select) {
@@ -315,6 +367,10 @@ async function handleMenu(
   }
   if (action === "Customize code quality rules") {
     await handleRuleCustomizationMenu(context, semgrepStore);
+    return;
+  }
+  if (action === "Persist code quality rules in this repository") {
+    await handleRepositoryRulePersistenceMenu(context, repositoryRulesStore);
     return;
   }
   if (action === "Reset all settings") {
@@ -394,6 +450,7 @@ async function handleCommand(
   settingsStore: QualitySettingsStore,
   service: QualityHookService,
   semgrepStore: SemgrepRuleStore,
+  repositoryRulesStore: RepositoryCodeQualityRulesStore,
 ): Promise<void> {
   if (command.kind === "rules") {
     await handleRulesCommand(command, context, semgrepStore);
@@ -404,7 +461,7 @@ async function handleCommand(
     return;
   }
   if (command.kind === "menu") {
-    await handleMenu(context, settingsStore, service, semgrepStore);
+    await handleMenu(context, settingsStore, service, semgrepStore, repositoryRulesStore);
     return;
   }
   if (command.kind === "set") {
@@ -423,6 +480,9 @@ async function handleCommand(
 export function registerBeneCommand(
   pi: ExtensionAPI,
   settingsStore = new QualitySettingsStore(),
+  repositoryRulesStore = new RepositoryCodeQualityRulesStore(
+    fileURLToPath(new URL("./semgrep-rules", import.meta.url)),
+  ),
 ): QualityHookService {
   const settings = settingsStore.load();
   const semgrepStore = new SemgrepRuleStore({
@@ -434,7 +494,14 @@ export function registerBeneCommand(
     getArgumentCompletions,
     handler: async (args, context) => {
       try {
-        await handleCommand(parseCommand(args), context, settingsStore, service, semgrepStore);
+        await handleCommand(
+          parseCommand(args),
+          context,
+          settingsStore,
+          service,
+          semgrepStore,
+          repositoryRulesStore,
+        );
       } catch (error) {
         notify(context, error instanceof Error ? error.message : String(error), "error");
       }
