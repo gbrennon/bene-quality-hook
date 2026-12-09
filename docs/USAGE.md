@@ -74,35 +74,37 @@ Available settings and defaults:
 - `circuit-breaker-threshold=3`
 - `circuit-breaker-state-path` unset, using environment/default resolution
 
-Use the shared command in Pi or OMP:
+Use `/bene` or `/bene menu` to open the interactive settings menu. Each scalar
+setting has its own menu action. The `show`, `set`, and `reset` forms remain
+available for scripting and non-interactive sessions.
+
+Customize bundled code quality rules interactively with the `Customize code
+quality rules` action. To persist selected bundled rule IDs in the current
+repository, choose `Persist code quality rules in this repository`, toggle the
+rules, choose `Done`, and confirm the write. Bene uses an existing repository
+directory in this order:
+
+1. `.bene/code-quality-rules/`
+2. `.semgrep-rules/`
+3. `.code-quality-rules/`
+
+When none exists, Bene creates `.bene/code-quality-rules/`. Only confirmed
+bundled rule selections are written, and generated files are validated by
+`semgrep --validate` before replacement. Existing `.semgrep`, `semgrep`, and
+other explicit repository configurations retain precedence.
+
+Typed rule commands use the agnostic `rules` name:
 
 ```text
-/bene menu
-/bene show
-/bene set max-complexity 9
-/bene reset max-complexity
-/bene reset
+/bene rules show python
+/bene rules edit python
+/bene rules reset python
+/bene rules reset
 ```
 
-In an interactive TUI, `/bene` or `/bene menu` opens a settings menu. The
-`show`, `set`, and `reset` forms remain available for scripting and
-non-interactive sessions. Changes apply to the next write or edit event and
-persist for later sessions.
-
-Customize bundled Semgrep rules interactively:
-
-```text
-/bene semgrep show
-/bene semgrep edit python
-/bene semgrep reset python
-/bene semgrep reset
-```
-
-Repository Semgrep configuration always takes precedence. When no repository
-configuration is present, Bene uses a customized copy from
-`$XDG_CONFIG_HOME/bene/semgrep-rules/` when available, then the installed
-bundled rules. Edits are validated by `semgrep --validate` before they are
-saved. Repository rule files are never modified.
+Global code quality rule customization remains separate under
+`$XDG_CONFIG_HOME/bene/semgrep-rules/` for compatibility. Repository rules
+take precedence over global customized rules.
 
 Circuit-breaker state uses `$XDG_STATE_HOME/bene/hook-circuit-breaker.json`, or
 `$HOME/.local/state/bene/hook-circuit-breaker.json` when `XDG_STATE_HOME` is
@@ -112,12 +114,14 @@ fallbacks when no persisted override exists.
 ## Quality checks
 
 Lizard limits are cyclomatic complexity 5, function length 50, and 5
-arguments. Semgrep configuration is selected in this order:
+arguments. Code quality rule configuration is selected in this order:
 
 1. the repository's `.semgrep` directory or config file;
 2. the repository's `semgrep` directory or config file;
-3. a customized bundled rule file in Bene's configuration directory;
-4. the bundled rules installed alongside the hook.
+3. the repository's `.bene/code-quality-rules/`, `.semgrep-rules/`, or
+   `.code-quality-rules/` directory;
+4. a customized bundled rule file in Bene's configuration directory;
+5. the bundled rules installed alongside the hook.
 
 Bundled rules cover Python, Rust, Scala, Go, Java, Kotlin, Haskell, TypeScript,
 JavaScript, Swift, C/C++, C#, Ruby, PHP, Lua, and Bash. Unsupported extensions
