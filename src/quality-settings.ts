@@ -17,6 +17,27 @@ export type QualitySettingKey =
   | "max-arguments"
   | "circuit-breaker-threshold"
   | "circuit-breaker-state-path";
+export interface QualitySettingDefinition {
+  key: QualitySettingKey;
+  getValue(settings: QualitySettings): number | string;
+}
+
+export const QUALITY_SETTING_DEFINITIONS: readonly QualitySettingDefinition[] = [
+  { key: "max-complexity", getValue: (settings) => settings.maxComplexity },
+  { key: "max-function-length", getValue: (settings) => settings.maxFunctionLength },
+  { key: "max-arguments", getValue: (settings) => settings.maxArguments },
+  { key: "circuit-breaker-threshold", getValue: (settings) => settings.circuitBreakerThreshold },
+  {
+    key: "circuit-breaker-state-path",
+    getValue: (settings) => settings.circuitBreakerStatePath ?? "(unset)",
+  },
+];
+
+export function qualitySettingEntries(
+  settings: QualitySettings,
+): readonly [QualitySettingKey, number | string][] {
+  return QUALITY_SETTING_DEFINITIONS.map(({ key, getValue }) => [key, getValue(settings)]);
+}
 
 export interface QualitySettingsStoreOptions {
   configPath?: string;

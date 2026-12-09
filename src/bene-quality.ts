@@ -15,6 +15,7 @@ import {
 } from "./quality-tool-availability.ts";
 import {
   isQualitySettingKey,
+  qualitySettingEntries,
   QualitySettingsStore,
   type QualitySettingKey,
   type QualitySettings,
@@ -134,40 +135,22 @@ function notifyStartup(
 }
 
 function settingValue(key: QualitySettingKey, settings: QualitySettings): number | string {
-  switch (key) {
-    case "max-complexity":
-      return settings.maxComplexity;
-    case "max-function-length":
-      return settings.maxFunctionLength;
-    case "max-arguments":
-      return settings.maxArguments;
-    case "circuit-breaker-threshold":
-      return settings.circuitBreakerThreshold;
-    case "circuit-breaker-state-path":
-      return settings.circuitBreakerStatePath ?? "(unset)";
-  }
+  const entry = qualitySettingEntries(settings).find(([entryKey]) => entryKey === key);
+  if (!entry) throw new Error(`Unknown quality setting: ${key}`);
+  return entry[1];
 }
 
 function formatSettings(settings: QualitySettings, configPath: string): string {
   return [
     `Bene quality settings (${configPath})`,
-    `max-complexity=${settings.maxComplexity}`,
-    `max-function-length=${settings.maxFunctionLength}`,
-    `max-arguments=${settings.maxArguments}`,
-    `circuit-breaker-threshold=${settings.circuitBreakerThreshold}`,
-    `circuit-breaker-state-path=${settings.circuitBreakerStatePath ?? "(unset)"}`,
+    ...qualitySettingEntries(settings).map(([key, value]) => `${key}=${value}`),
   ].join("; ");
 }
 
 function settingMenuOptions(settings: QualitySettings): string[] {
-  return [
-    `max-complexity=${settings.maxComplexity}`,
-    `max-function-length=${settings.maxFunctionLength}`,
-    `max-arguments=${settings.maxArguments}`,
-    `circuit-breaker-threshold=${settings.circuitBreakerThreshold}`,
-    `circuit-breaker-state-path=${settings.circuitBreakerStatePath ?? "(unset)"}`,
-  ];
+  return qualitySettingEntries(settings).map(([key, value]) => `${key}=${value}`);
 }
+
 
 async function showSettings(
   context: NotificationContext,
