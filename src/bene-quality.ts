@@ -6,8 +6,8 @@ import type {
 } from "@earendil-works/pi-coding-agent";
 import type { ToolResultEvent as QualityToolResultEvent } from "./tool-result-event.ts";
 import { QualityHookService } from "./quality-hook-service.ts";
-import { SemgrepRuleStore } from "./semgrep-rule-store/index.ts";
-import { executeSemgrep } from "./semgrep-rule-store/validation.ts";
+import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
+import { executeSemgrep } from "./external-tools/semgrep/rule-store/validation.ts";
 import { RepositoryCodeQualityRulesStore } from "./repository-code-quality-rules-store.ts";
 import {
   isRepositoryQualitySettingKey,
