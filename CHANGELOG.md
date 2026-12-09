@@ -28,6 +28,11 @@
 - **menu**: Persist selected repository rules
 - Add disposable dev toggle
 - Detect rules from extensionless scripts
+- Add repository quality settings store
+- Resolve repository roots
+- Resolve rules from repository roots
+- Resolve quality settings per repository
+- Add repository settings commands
 
 ### Bug Fixes
 
@@ -120,6 +125,11 @@
 - Cover disposable dev toggle
 - Cover shebang rule detection
 - Reject non-shebang language matches
+- Cover repository settings persistence
+- Cover repository root resolution
+- Cover nested repository rule lookup
+- Cover repository quality resolution
+- Cover repository settings commands
 
 ### Continuous Integration
 
@@ -166,6 +176,7 @@
 - Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
 - Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
 - Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
