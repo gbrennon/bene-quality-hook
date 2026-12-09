@@ -256,7 +256,7 @@ describe("bene-quality", () => {
     );
 
     const completions = commandFor(host).getArgumentCompletions;
-    expect(completions?.("s")?.map((item) => item.value)).toEqual(["show", "set"]);
+    expect(completions?.("s")?.map((item) => item.value)).toEqual(["show", "set", "semgrep"]);
     expect(completions?.("set m")?.map((item) => item.value)).toEqual([
       "max-complexity",
       "max-function-length",
