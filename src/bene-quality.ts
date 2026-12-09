@@ -75,6 +75,7 @@ type CompletionItem = {
 
 const MENU_ACTIONS = [
   "Show current settings",
+  "Customize code quality rules",
   "Set max-complexity",
   "Set max-function-length",
   "Set max-arguments",
@@ -261,10 +262,44 @@ async function applyReset(
   await showSettings(context, settingsStore, status);
 }
 
+async function handleRuleCustomizationMenu(
+  context: NotificationContext,
+  store: SemgrepRuleStore,
+): Promise<void> {
+  const select = context.ui?.select?.bind(context.ui);
+  if (!select) {
+    notify(context, "Code quality rule customization requires interactive UI support", "error");
+    return;
+  }
+  const ruleFiles = await store.listInstalled();
+  const options = [
+    ...ruleFiles.map((file) => file.slice(0, -".yml".length)),
+    "Reset all customized rules",
+  ];
+  const selected = await select("Customize code quality rules", options);
+  if (!selected) return;
+  if (selected === "Reset all customized rules") {
+    await store.reset();
+    notify(context, "Reset all customized code quality rules", "info");
+    return;
+  }
+  const languageFile = `${selected}.yml`;
+  const editor = context.ui?.editor?.bind(context.ui);
+  if (!editor) {
+    notify(context, "Code quality rule customization requires editor support", "error");
+    return;
+  }
+  const content = await editor(`Edit ${selected} code quality rules`, await store.read(languageFile));
+  if (content === undefined) return;
+  await store.saveValidated(languageFile, content, executeSemgrep);
+  notify(context, `Saved customized ${selected} code quality rules`, "info");
+}
+
 async function handleMenu(
   context: NotificationContext,
   settingsStore: QualitySettingsStore,
   service: QualityHookService,
+  semgrepStore: SemgrepRuleStore,
 ): Promise<void> {
   const select = context.ui?.select?.bind(context.ui);
   if (!select) {
@@ -276,6 +311,10 @@ async function handleMenu(
   if (!action) return;
   if (action === "Show current settings") {
     await showSettings(context, settingsStore);
+    return;
+  }
+  if (action === "Customize code quality rules") {
+    await handleRuleCustomizationMenu(context, semgrepStore);
     return;
   }
   if (action === "Reset all settings") {
@@ -365,7 +404,7 @@ async function handleCommand(
     return;
   }
   if (command.kind === "menu") {
-    await handleMenu(context, settingsStore, service);
+    await handleMenu(context, settingsStore, service, semgrepStore);
     return;
   }
   if (command.kind === "set") {
