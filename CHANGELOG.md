@@ -33,6 +33,7 @@
 - Resolve rules from repository roots
 - Resolve quality settings per repository
 - Add repository settings commands
+- Add repository Lizard menu
 
 ### Bug Fixes
 
@@ -176,6 +177,7 @@
 - Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
 - Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
 - Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
