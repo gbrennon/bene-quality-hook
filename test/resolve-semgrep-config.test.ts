@@ -158,4 +158,13 @@ describe("resolveSemgrepConfig", () => {
       join("/hook/semgrep-rules", "bash.yml"),
     );
   });
+  test("uses default rules when an extensionless file has no shebang", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    await writeFile(join(directory, "notes"), "python and bash are mentioned here\n");
+
+    expect(resolveSemgrepConfig(directory, "notes", "/hook/semgrep-rules")).toBe(
+      join("/hook/semgrep-rules", "default.yml"),
+    );
+  });
 });
