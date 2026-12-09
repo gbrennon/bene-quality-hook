@@ -32,6 +32,16 @@ export class SemgrepRuleStore {
       return [];
     }
   }
+  public async listInstalled(): Promise<string[]> {
+    try {
+      return (await readdir(this.installedRulesPath, { withFileTypes: true }))
+        .filter((entry) => entry.isFile() && entry.name.endsWith(".yml"))
+        .map((entry) => entry.name)
+        .sort();
+    } catch {
+      return [];
+    }
+  }
 
   public async loadOrCopy(languageFile: string): Promise<string> {
     const fileName = basename(languageFile);
