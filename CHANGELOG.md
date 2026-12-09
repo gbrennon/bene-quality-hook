@@ -1,8 +1,36 @@
 ## [Unreleased]
 
+### Features
+
+- **external-tools**: Add Lizard executor
+
+### Refactor
+
+- **external-tools**: Add Semgrep path module
+- **external-tools**: Add Semgrep validation module
+- **external-tools**: Add Semgrep rule store module
+- **external-tools**: Update entrypoint imports
+- **external-tools**: Delegate Lizard execution
+- **external-tools**: Update repository rule imports
+- **external-tools**: Remove old Semgrep index
+- **external-tools**: Remove old Semgrep paths
+- **external-tools**: Remove old Semgrep validation
+- **external-tools**: Remove old Semgrep test
+
+### Testing
+
+- **external-tools**: Cover Lizard executor
+- **external-tools**: Cover grouped Semgrep rule store
+- **external-tools**: Update service imports
+## [0.2.1] - 2026-12-09
+
 ### Bug Fixes
 
 - Dispatch release workflows after tagging
+
+### Miscellaneous Tasks
+
+- **changelog**: Update generated changelog
 ## [0.2.0] - 2026-12-09
 
 ### Features
