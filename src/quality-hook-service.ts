@@ -17,6 +17,7 @@ export interface QualityHookServiceOptions {
   semgrepRulesPath?: string;
   semgrepRuleStore?: SemgrepRuleStore;
   settings?: QualitySettings;
+  settingsResolver?: (cwd: string) => QualitySettings;
 }
 
 export class QualityHookService {
@@ -24,6 +25,7 @@ export class QualityHookService {
   private readonly semgrepRulesPath: string;
   private readonly semgrepRuleStore: SemgrepRuleStore;
   private settings: QualitySettings;
+  private readonly settingsResolver: (cwd: string) => QualitySettings;
 
   public constructor(options: QualityHookServiceOptions = {}) {
     this.breaker = options.breaker ?? new CircuitBreakerStore();
@@ -31,6 +33,7 @@ export class QualityHookService {
     this.semgrepRuleStore =
       options.semgrepRuleStore ?? new SemgrepRuleStore({ installedRulesPath: this.semgrepRulesPath });
     this.settings = options.settings ?? DEFAULT_QUALITY_SETTINGS;
+    this.settingsResolver = options.settingsResolver ?? (() => this.settings);
   }
 
   public updateSettings(settings: QualitySettings): void {
@@ -65,6 +68,7 @@ export class QualityHookService {
       );
     }
 
+    const settings = this.settingsResolver(context.cwd);
     const semgrepConfig = resolveSemgrepConfig(
       context.cwd,
       path,
@@ -75,7 +79,15 @@ export class QualityHookService {
       [
         {
           command: "lizard",
-          args: ["-C", String(this.settings.maxComplexity), "-L", String(this.settings.maxFunctionLength), "-a", String(this.settings.maxArguments), path],
+          args: [
+            "-C",
+            String(settings.maxComplexity),
+            "-L",
+            String(settings.maxFunctionLength),
+            "-a",
+            String(settings.maxArguments),
+            path,
+          ],
         },
         {
           command: "semgrep",
