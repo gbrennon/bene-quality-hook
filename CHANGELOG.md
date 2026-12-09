@@ -23,6 +23,9 @@
 - **settings**: Render all settings dynamically
 - **rules**: List bundled rule files
 - **menu**: Add code quality rule customization
+- **rules**: Discover repository rule directories
+- **rules**: Persist selected repository rules
+- **menu**: Persist selected repository rules
 
 ### Bug Fixes
 
@@ -78,6 +81,7 @@
 - Update Forgejo documentation (docs/USAGE.md)
 - Update Forgejo documentation (README.md)
 - **semgrep**: Document customized fallback rules
+- **rules**: Document repository persistence
 
 ### Testing
 
@@ -105,6 +109,9 @@
 - **rules**: Cover bundled rule listing
 - **menu**: Expose bundled rule customization
 - **command**: Cover agnostic rules completion
+- **rules**: Cover repository directory discovery
+- **rules**: Cover selected rule persistence
+- **menu**: Cover confirmed repository persistence
 
 ### Continuous Integration
 
@@ -151,4 +158,5 @@
 - Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
 - Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
 - Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
