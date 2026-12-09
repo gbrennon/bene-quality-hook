@@ -26,6 +26,7 @@
 - **rules**: Discover repository rule directories
 - **rules**: Persist selected repository rules
 - **menu**: Persist selected repository rules
+- Add disposable dev toggle
 
 ### Bug Fixes
 
@@ -40,6 +41,7 @@
 - **store**: Validate rules on destination filesystem
 - **release**: Run notes generation from repo root
 - **ci**: Push changelog updates to main
+- Target dev bundles for Node
 
 ### Refactor
 
@@ -112,6 +114,8 @@
 - **rules**: Cover repository directory discovery
 - **rules**: Cover selected rule persistence
 - **menu**: Cover confirmed repository persistence
+- Cover Node extension loading
+- Cover disposable dev toggle
 
 ### Continuous Integration
 
@@ -158,5 +162,6 @@
 - Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
 - Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
 - Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
