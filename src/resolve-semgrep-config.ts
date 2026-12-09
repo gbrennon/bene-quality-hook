@@ -108,6 +108,7 @@ function detectShebangRulesFile(cwd: string, sourcePath: string): string | undef
   } catch {
     return undefined;
   }
+  if (!firstLine.startsWith("#!")) return undefined;
 
   if (/\bpython(?:\d+(?:\.\d+)?)?\b/u.test(firstLine)) return "python.yml";
   if (/\b(?:bash|sh|zsh|ksh)\b/u.test(firstLine)) return "bash.yml";
