@@ -186,3 +186,5 @@
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
+- **changelog**: Update generated changelog
+- Ignore node modules
