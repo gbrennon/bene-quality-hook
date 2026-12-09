@@ -42,6 +42,9 @@
     "test:all": "bun run test:unit && bun run test:e2e",
     "hooks:install": "lefthook install --force"
   },
+  "dependencies": {
+    "yaml": "^2.9.0"
+  },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "^1.8.0",
     "@types/bun": "^1.4.5",
