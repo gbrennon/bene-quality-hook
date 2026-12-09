@@ -128,6 +128,17 @@ async function installDevelopmentMode(): Promise<void> {
     const host = createInstalledExtensionAPI();
     installedModule.default(host);
     expect(host.commands.has("bene")).toBe(true);
+    const nodeProcess = Bun.spawn(
+      [
+        "node",
+        "--input-type=module",
+        "-e",
+        "const loaded = await import(process.argv[1]); if (typeof loaded.default !== 'function') process.exit(1);",
+        join(devDirectory, "bene-quality-dev.ts"),
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    expect(await nodeProcess.exited).toBe(0);
     expect(host.handlers.has("tool_result")).toBe(false);
   } finally {
     await Promise.all(
