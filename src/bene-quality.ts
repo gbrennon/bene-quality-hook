@@ -80,7 +80,7 @@ type QualityCommand =
   | { kind: "menu" }
   | { kind: "set"; key: QualitySettingKey; value: string }
   | { kind: "reset"; key?: QualitySettingKey }
-  | { kind: "repo"; action: "show" | "set" | "reset"; key?: RepositoryQualitySettingKey; value?: string }
+  | { kind: "repo"; action: "menu" | "show" | "set" | "reset"; key?: RepositoryQualitySettingKey; value?: string }
   | { kind: "rules"; action: "show" | "edit" | "reset"; language?: string };
 type CompletionItem = {
   value: string;
@@ -92,6 +92,7 @@ const MENU_ACTIONS = [
   "Show current settings",
   "Customize code quality rules",
   "Persist code quality rules in this repository",
+  "Customize quality settings in this repository",
   "Set max-complexity",
   "Set max-function-length",
   "Set max-arguments",
@@ -122,6 +123,7 @@ const COMMAND_COMPLETIONS: CompletionItem[] = [
   { value: "rules", label: "rules", description: "Customize bundled code quality rules" },
 ];
 const REPOSITORY_COMMAND_COMPLETIONS: CompletionItem[] = [
+  { value: "menu", label: "menu", description: "Customize repository settings interactively" },
   { value: "show", label: "show", description: "Show repository settings" },
   { value: "set", label: "set", description: "Change one repository setting" },
   { value: "reset", label: "reset", description: "Reset one or all repository settings" },
@@ -131,6 +133,11 @@ const REPOSITORY_SETTING_COMPLETIONS: CompletionItem[] = [
   "max-function-length",
   "max-arguments",
 ].map((key) => ({ value: key, label: key }));
+const REPOSITORY_SETTING_KEYS: readonly RepositoryQualitySettingKey[] = [
+  "max-complexity",
+  "max-function-length",
+  "max-arguments",
+];
 const SETTING_COMPLETIONS: CompletionItem[] = RESET_OPTIONS.map((key) => ({
   value: key,
   label: key,
@@ -255,13 +262,13 @@ function parseCommand(args: string): QualityCommand {
   if (command === "show") return { kind: "show" };
   if (command === "menu") return { kind: "menu" };
   const repositoryMatch =
-    /^repo(?:\s+(show|set|reset)(?:\s+(\S+)(?:\s+([\s\S]*))?)?)?$/.exec(command);
+    /^repo(?:\s+(menu|show|set|reset)(?:\s+(\S+)(?:\s+([\s\S]*))?)?)?$/.exec(command);
   if (repositoryMatch) {
-    const action = repositoryMatch[1] as "show" | "set" | "reset" | undefined;
-    if (!action) throw new Error("Usage: /bene repo [show|set <key> <value>|reset [<key>]]");
+    const action = repositoryMatch[1] as "menu" | "show" | "set" | "reset" | undefined;
+    if (!action) throw new Error("Usage: /bene repo [menu|show|set <key> <value>|reset [<key>]]");
     const rawKey = repositoryMatch[2];
-    if (action === "show") {
-      if (rawKey || repositoryMatch[3]) throw new Error("repo show does not accept arguments");
+    if (action === "menu" || action === "show") {
+      if (rawKey || repositoryMatch[3]) throw new Error(`repo ${action} does not accept arguments`);
       return { kind: "repo", action };
     }
     if (rawKey !== undefined && !isRepositoryQualitySettingKey(rawKey)) {
@@ -414,12 +421,63 @@ async function handleRepositoryRulePersistenceMenu(
   notify(context, "Persisted selected code quality rules in this repository", "info");
 }
 
+async function handleRepositorySettingsMenu(
+  context: NotificationContext,
+  settingsStore: QualitySettingsStore,
+  repositorySettingsStore: RepositoryQualitySettingsStore,
+): Promise<void> {
+  const select = context.ui?.select?.bind(context.ui);
+  const repositoryRoot = resolveRepositoryRoot(context.cwd);
+  if (!repositoryRoot) {
+    notify(context, "Repository settings require a path inside a Git repository", "error");
+    return;
+  }
+  if (!select) {
+    await handleRepositorySettingsCommand(
+      { kind: "repo", action: "show" },
+      context,
+      settingsStore,
+      repositorySettingsStore,
+    );
+    return;
+  }
+  const key = await select(
+    "Customize quality settings in this repository",
+    [...REPOSITORY_SETTING_KEYS],
+  );
+  if (!key || !isRepositoryQualitySettingKey(key)) return;
+  const current = repositorySettingsStore.load(repositoryRoot, settingsStore.load());
+  const prefill = String(settingValue(key as QualitySettingKey, current));
+  const editor = context.ui?.editor?.bind(context.ui);
+  const input = context.ui?.input?.bind(context.ui);
+  if (!editor && !input) {
+    await handleRepositorySettingsCommand(
+      { kind: "repo", action: "show" },
+      context,
+      settingsStore,
+      repositorySettingsStore,
+    );
+    return;
+  }
+  const rawValue = editor
+    ? await editor(`Set repository ${key}`, prefill)
+    : await input!(`Set repository ${key}`, prefill);
+  if (rawValue === undefined) return;
+  await repositorySettingsStore.saveSetting(repositoryRoot, key, rawValue);
+  notify(
+    context,
+    `Set repository ${key}=${rawValue} (${repositorySettingsStore.getConfigPath(repositoryRoot)})`,
+    "info",
+  );
+}
+
 async function handleMenu(
   context: NotificationContext,
   settingsStore: QualitySettingsStore,
   service: QualityHookService,
   semgrepStore: SemgrepRuleStore,
   repositoryRulesStore: RepositoryCodeQualityRulesStore,
+  repositorySettingsStore: RepositoryQualitySettingsStore,
 ): Promise<void> {
   const select = context.ui?.select?.bind(context.ui);
   if (!select) {
@@ -439,6 +497,10 @@ async function handleMenu(
   }
   if (action === "Persist code quality rules in this repository") {
     await handleRepositoryRulePersistenceMenu(context, repositoryRulesStore);
+    return;
+  }
+  if (action === "Customize quality settings in this repository") {
+    await handleRepositorySettingsMenu(context, settingsStore, repositorySettingsStore);
     return;
   }
   if (action === "Reset all settings") {
@@ -580,7 +642,14 @@ async function handleCommand(
     return;
   }
   if (command.kind === "menu") {
-    await handleMenu(context, settingsStore, service, semgrepStore, repositoryRulesStore);
+    await handleMenu(
+      context,
+      settingsStore,
+      service,
+      semgrepStore,
+      repositoryRulesStore,
+      repositorySettingsStore,
+    );
     return;
   }
   if (command.kind === "set") {
