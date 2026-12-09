@@ -6,6 +6,7 @@ import { join } from "node:path";
 import {
   DEFAULT_QUALITY_SETTINGS,
   isQualitySettingKey,
+  qualitySettingEntries,
   QualitySettingsStore,
   type QualitySettingKey,
 } from "../src/quality-settings.ts";
@@ -200,5 +201,14 @@ describe("QualitySettingsStore", () => {
       restoreEnvironment("BENE_CIRCUIT_BREAKER_THRESHOLD", previousThreshold);
       restoreEnvironment("BENE_CIRCUIT_BREAKER_STATE", previousStatePath);
     }
+  });
+  test("exposes every setting through the shared dynamic entries", () => {
+    expect(qualitySettingEntries(DEFAULT_QUALITY_SETTINGS)).toEqual([
+      ["max-complexity", 5],
+      ["max-function-length", 50],
+      ["max-arguments", 5],
+      ["circuit-breaker-threshold", 3],
+      ["circuit-breaker-state-path", "(unset)"],
+    ]);
   });
 });
