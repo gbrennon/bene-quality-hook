@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CircuitBreakerStore } from "../src/circuit-breaker-store.ts";
 import { QualityHookService } from "../src/quality-hook-service.ts";
+import { SemgrepRuleStore } from "../src/semgrep-rule-store/index.ts";
 
 const temporaryDirectories: string[] = [];
 
@@ -125,6 +126,40 @@ afterEach(async () => {
 
     expect(calls[1]).toContain(repositoryRules);
     expect(calls[1]).not.toContain(join(directory, "hook-rules"));
+  });
+
+  test("uses an existing customized bundled rule when no repository config exists", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    const installedRules = join(directory, "installed-rules");
+    const customizedRules = join(directory, "semgrep-rules");
+    await mkdir(installedRules);
+    await mkdir(customizedRules);
+    await writeFile(join(installedRules, "python.yml"), "rules: []");
+    await writeFile(join(customizedRules, "python.yml"), "rules:\n  - id: custom\n");
+    const calls: string[][] = [];
+    const service = new QualityHookService({
+      breaker: new CircuitBreakerStore({ statePath: join(directory, "state.json") }),
+      semgrepRulesPath: installedRules,
+      semgrepRuleStore: new SemgrepRuleStore({
+        installedRulesPath: installedRules,
+        configRoot: directory,
+      }),
+    });
+    const api = {
+      exec: async (_command: string, args: string[]) => {
+        calls.push(args);
+        return { code: 0, stdout: "", stderr: "" };
+      },
+    };
+
+    await service.processToolResultEvent(
+      api,
+      { toolName: "write", input: { path: "src/main.py" }, content: [] },
+      { cwd: directory },
+    );
+
+    expect(calls[1]).toContain(join(customizedRules, "python.yml"));
   });
 
   test("passes repository semgrep rules before fallback rules", async () => {
