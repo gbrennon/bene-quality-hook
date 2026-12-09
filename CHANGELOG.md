@@ -92,6 +92,8 @@
 - Update Forgejo documentation (README.md)
 - **semgrep**: Document customized fallback rules
 - **rules**: Document repository persistence
+- Clarify Bene quick start
+- Restructure Bene usage guide
 
 ### Testing
 
@@ -177,6 +179,7 @@
 - Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
 - Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
 - Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
