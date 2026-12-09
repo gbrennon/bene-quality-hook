@@ -27,6 +27,7 @@
 - **rules**: Persist selected repository rules
 - **menu**: Persist selected repository rules
 - Add disposable dev toggle
+- Detect rules from extensionless scripts
 
 ### Bug Fixes
 
@@ -42,6 +43,7 @@
 - **release**: Run notes generation from repo root
 - **ci**: Push changelog updates to main
 - Target dev bundles for Node
+- Require shebangs for script detection
 
 ### Refactor
 
@@ -116,6 +118,8 @@
 - **menu**: Cover confirmed repository persistence
 - Cover Node extension loading
 - Cover disposable dev toggle
+- Cover shebang rule detection
+- Reject non-shebang language matches
 
 ### Continuous Integration
 
@@ -162,6 +166,7 @@
 - Remove obsolete GitHub workflow (.github/workflows/publish-npm.yml)
 - Remove obsolete GitHub workflow (.github/workflows/release-pr.yml)
 - Remove obsolete GitHub workflow (.github/workflows/update-changelog.yml)
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
