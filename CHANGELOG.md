@@ -22,6 +22,14 @@
 - **menu**: Use shared runtime provider
 - **menu**: Remove unused Pi projection
 - **menu**: Remove unused OMP projection
+- **external-tools**: Add grouped Semgrep resolver
+- **external-tools**: Add grouped repository rules
+- **external-tools**: Update Semgrep entrypoint imports
+- **external-tools**: Update Semgrep service imports
+- **external-tools**: Remove old Semgrep resolver
+- **external-tools**: Remove old repository rules
+- **external-tools**: Remove old resolver test
+- **external-tools**: Remove old repository test
 
 ### Testing
 
@@ -32,9 +40,13 @@
 - **presentation**: Prove host menu parity
 - **menu**: Verify shared labels reach host UI
 - **menu**: Exercise both host entrypoints
+- **external-tools**: Cover grouped Semgrep resolver
+- **external-tools**: Cover grouped repository rules
+- **external-tools**: Update Semgrep test imports
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 ## [0.2.1] - 2026-12-09
 
