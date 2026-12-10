@@ -43,6 +43,7 @@
 - **circuit-breaker**: Export grouped values
 - **circuit-breaker**: Remove old options path
 - **circuit-breaker**: Remove old record path
+- **semgrep**: Remove redundant resolver prefixes
 
 ### Testing
 
@@ -59,6 +60,7 @@
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
