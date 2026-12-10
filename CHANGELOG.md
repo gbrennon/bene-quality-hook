@@ -30,6 +30,7 @@
 - **external-tools**: Remove old repository rules
 - **external-tools**: Remove old resolver test
 - **external-tools**: Remove old repository test
+- **semgrep**: Move bundled rules batch one
 
 ### Testing
 
@@ -46,6 +47,7 @@
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 ## [0.2.1] - 2026-12-09
