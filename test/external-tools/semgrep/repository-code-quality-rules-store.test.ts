@@ -5,7 +5,7 @@ import { join } from "node:path";
 import {
   RepositoryCodeQualityRulesStore,
   repositoryRuleKey,
-} from "../src/repository-code-quality-rules-store.ts";
+} from "../../../src/external-tools/semgrep/repository-code-quality-rules-store.ts";
 
 const temporaryDirectories: string[] = [];
 

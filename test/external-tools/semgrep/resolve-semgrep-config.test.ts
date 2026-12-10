@@ -6,7 +6,7 @@ import {
   findRepositorySemgrepConfig,
   resolveRepositoryCodeQualityRulesPath,
   resolveSemgrepConfig,
-} from "../src/resolve-semgrep-config.ts";
+} from "../../../src/external-tools/semgrep/resolve-semgrep-config.ts";
 
 const temporaryDirectories: string[] = [];
 
