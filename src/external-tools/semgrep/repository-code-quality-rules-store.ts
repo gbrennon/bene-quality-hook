@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { parse, stringify } from "yaml";
-import { resolveRepositoryCodeQualityRulesPath } from "./resolve-semgrep-config.ts";
+import { resolveRepositoryCodeQualityRulesPath } from "./resolve-config.ts";
 import { executeSemgrep, validateAndPersist, type SemgrepExec } from "./rule-store/validation.ts";
 
 export type RepositoryCodeQualityRule = {

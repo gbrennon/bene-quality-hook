@@ -3,7 +3,7 @@ import { DEFAULT_QUALITY_SETTINGS } from "./quality-settings.ts";
 import type { QualitySettings } from "./quality-settings.ts";
 import { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 import { checkSourceCodePath } from "./check-source-code-path.ts";
-import { resolveSemgrepConfig } from "./external-tools/semgrep/resolve-semgrep-config.ts";
+import { resolveSemgrepConfig } from "./external-tools/semgrep/resolve-config.ts";
 import { executeLizard } from "./external-tools/lizard/executor.ts";
 import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
 import type { QualityApi } from "./quality-api.ts";
