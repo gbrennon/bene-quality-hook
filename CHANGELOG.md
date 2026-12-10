@@ -3,6 +3,8 @@
 ### Features
 
 - **external-tools**: Add Lizard executor
+- **presentation**: Define shared quality menu contract
+- **presentation**: Add Pi and OMP menu projections
 
 ### Refactor
 
@@ -16,12 +18,24 @@
 - **external-tools**: Remove old Semgrep paths
 - **external-tools**: Remove old Semgrep validation
 - **external-tools**: Remove old Semgrep test
+- **menu**: Consume shared presentation items
+- **menu**: Use shared runtime provider
+- **menu**: Remove unused Pi projection
+- **menu**: Remove unused OMP projection
 
 ### Testing
 
 - **external-tools**: Cover Lizard executor
 - **external-tools**: Cover grouped Semgrep rule store
 - **external-tools**: Update service imports
+- **presentation**: Cover ordered menu contract
+- **presentation**: Prove host menu parity
+- **menu**: Verify shared labels reach host UI
+- **menu**: Exercise both host entrypoints
+
+### Miscellaneous Tasks
+
+- **changelog**: Update generated changelog
 ## [0.2.1] - 2026-12-09
 
 ### Bug Fixes
