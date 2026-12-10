@@ -654,13 +654,15 @@ export function registerBeneCommand(
   pi: ExtensionAPI,
   settingsStore = new QualitySettingsStore(),
   repositoryRulesStore = new RepositoryCodeQualityRulesStore(
-    fileURLToPath(new URL("./semgrep-rules", import.meta.url)),
+    fileURLToPath(new URL("./external-tools/semgrep/rules", import.meta.url)),
   ),
   repositorySettingsStore = new RepositoryQualitySettingsStore(),
 ): QualityHookService {
   const settings = settingsStore.load();
   const semgrepStore = new SemgrepRuleStore({
-    installedRulesPath: fileURLToPath(new URL("./semgrep-rules", import.meta.url)),
+    installedRulesPath: fileURLToPath(
+      new URL("./external-tools/semgrep/rules", import.meta.url),
+    ),
   });
   const service = new QualityHookService({
     settings,
