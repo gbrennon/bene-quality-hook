@@ -36,6 +36,13 @@
 - **external-tools**: Remove old repository test
 - **semgrep**: Move bundled rules batch one
 - **semgrep**: Move bundled rules batch two
+- **semgrep**: Move bundled rules batch three
+- **circuit-breaker**: Add grouped options module
+- **circuit-breaker**: Add grouped record module
+- **circuit-breaker**: Point root store at grouped values
+- **circuit-breaker**: Export grouped values
+- **circuit-breaker**: Remove old options path
+- **circuit-breaker**: Remove old record path
 
 ### Testing
 
@@ -52,6 +59,7 @@
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
