@@ -6,6 +6,10 @@
 - **presentation**: Define shared quality menu contract
 - **presentation**: Add Pi and OMP menu projections
 
+### Bug Fixes
+
+- **semgrep**: Update bundled rule paths
+
 ### Refactor
 
 - **external-tools**: Add Semgrep path module
@@ -31,6 +35,7 @@
 - **external-tools**: Remove old resolver test
 - **external-tools**: Remove old repository test
 - **semgrep**: Move bundled rules batch one
+- **semgrep**: Move bundled rules batch two
 
 ### Testing
 
@@ -47,6 +52,7 @@
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
