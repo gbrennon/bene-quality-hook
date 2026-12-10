@@ -11,7 +11,9 @@ import type { ToolContext } from "./tool-context.ts";
 import type { ToolResultEvent } from "./tool-result-event.ts";
 
 const EDIT_TOOLS: Readonly<Record<string, true>> = { write: true, edit: true };
-const DEFAULT_SEMGREP_RULES_PATH = fileURLToPath(new URL("./semgrep-rules", import.meta.url));
+const DEFAULT_SEMGREP_RULES_PATH = fileURLToPath(
+  new URL("./external-tools/semgrep/rules", import.meta.url),
+);
 
 export interface QualityHookServiceOptions {
   breaker?: CircuitBreakerStore;

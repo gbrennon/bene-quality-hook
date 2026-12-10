@@ -74,12 +74,21 @@ async function installNormalMode(): Promise<void> {
 
     expect(await installerProcess.exited).toBe(0);
 
-    const sourceRules = await installedRuleFiles(join(projectRoot, "src", "semgrep-rules"));
+    const sourceRules = await installedRuleFiles(
+      join(projectRoot, "src", "external-tools", "semgrep", "rules"),
+    );
     for (const destination of destinations) {
       expect((await readdir(destination)).sort()).toEqual(
-        ["ai-legacy-quality.ts", "bene-quality.ts", "semgrep-rules", "unrelated-extension.ts"],
+        [
+          "ai-legacy-quality.ts",
+          "bene-quality.ts",
+          "external-tools",
+          "unrelated-extension.ts",
+        ],
       );
-      expect(await installedRuleFiles(join(destination, "semgrep-rules"))).toEqual(sourceRules);
+      expect(
+        await installedRuleFiles(join(destination, "external-tools", "semgrep", "rules")),
+      ).toEqual(sourceRules);
       const installedModule = await import(
         pathToFileURL(join(destination, "bene-quality.ts")).href,
       );
@@ -116,7 +125,9 @@ async function installDevelopmentMode(): Promise<void> {
     expect(await installerProcess.exited).toBe(0);
     const output = await new Response(installerProcess.stdout).text();
     expect(output).toContain(`Entrypoint: ${join(devDirectory, "bene-quality-dev.ts")}`);
-    expect(output).toContain(`Rules: ${join(devDirectory, "semgrep-rules")}`);
+    expect(output).toContain(
+      `Rules: ${join(devDirectory, "external-tools", "semgrep", "rules")}`,
+    );
     expect(output).toContain(`Manual import path: ${join(devDirectory, "bene-quality-dev.ts")}`);
     for (const destination of destinations) {
       expect(await Bun.file(destination).exists()).toBe(false);

@@ -44,7 +44,7 @@ install_hook_rules() {
   while IFS= read -r -d "" source_path; do
     relative_path="${source_path#"$source_dir/"}"
     install -D -m 0644 "$source_path" "$destination_dir/$relative_path"
-  done < <(find "$source_dir/semgrep-rules" -type f -print0)
+  done < <(find "$source_dir/external-tools/semgrep/rules" -type f -print0)
 }
 print_dev_installation() {
   local entrypoint_path="$1"
@@ -69,7 +69,7 @@ case "${1:-}" in
   --dev)
     install_bundled_hook "$dev_dir" "bene-quality-dev.ts" "bene-quality-dev.ts"
     install_hook_rules "$dev_dir"
-    print_dev_installation "$dev_dir/bene-quality-dev.ts" "$dev_dir/semgrep-rules"
+    print_dev_installation "$dev_dir/bene-quality-dev.ts" "$dev_dir/external-tools/semgrep/rules"
     ;;
   *)
     printf 'Usage: %s [--dev]\n' "${BASH_SOURCE[0]}" >&2
