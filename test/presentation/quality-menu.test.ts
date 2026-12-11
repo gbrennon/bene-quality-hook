@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { getQualityMenuItems } from "../src/presentation/quality-menu.ts";
+import { getQualityMenuItems } from "../../src/presentation/quality-menu.ts";
 
 describe("quality menu provider", () => {
   test("provides the complete ordered host-neutral menu contract", () => {

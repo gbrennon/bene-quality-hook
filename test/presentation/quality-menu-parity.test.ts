@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { registerBeneCommand } from "../src/bene-quality.ts";
-import { getQualityMenuItems, type QualityMenuItem } from "../src/presentation/quality-menu.ts";
+import { registerBeneCommand } from "../../src/bene-quality.ts";
+import { getQualityMenuItems, type QualityMenuItem } from "../../src/presentation/quality-menu.ts";
 
 type MenuContext = {
   readonly cwd: string;
