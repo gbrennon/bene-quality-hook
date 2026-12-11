@@ -13,8 +13,8 @@ import {
   isRepositoryQualitySettingKey,
   RepositoryQualitySettingsStore,
   type RepositoryQualitySettingKey,
-} from "./repository-quality-settings-store.ts";
-import { resolveRepositoryRoot } from "./resolve-repository-root.ts";
+} from "./repository/quality-settings-store.ts";
+import { resolveRepositoryRoot } from "./repository/root.ts";
 import {
   findMissingQualityTools,
   formatMissingQualityToolsMessage,
@@ -44,8 +44,8 @@ export {
   isRepositoryQualitySettingKey,
   RepositoryQualitySettingsStore,
   type RepositoryQualitySettingKey,
-} from "./repository-quality-settings-store.ts";
-export { resolveRepositoryRoot } from "./resolve-repository-root.ts";
+} from "./repository/quality-settings-store.ts";
+export { resolveRepositoryRoot } from "./repository/root.ts";
 export type { ToolContext } from "./quality/tool-context.ts";
 export type { ToolResultEvent } from "./quality/tool-result-event.ts";
 

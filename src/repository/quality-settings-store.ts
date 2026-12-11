@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import type { QualitySettings } from "./settings/quality-settings.ts";
+import type { QualitySettings } from "../settings/quality-settings.ts";
 
 export type RepositoryQualitySettingKey =
   | "max-complexity"

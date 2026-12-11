@@ -7,7 +7,7 @@ import {
   DEFAULT_QUALITY_SETTINGS,
   type QualitySettings,
 } from "../src/settings/quality-settings.ts";
-import { RepositoryQualitySettingsStore } from "../src/repository-quality-settings-store.ts";
+import { RepositoryQualitySettingsStore } from "../src/repository/quality-settings-store.ts";
 
 const temporaryDirectories: string[] = [];
 

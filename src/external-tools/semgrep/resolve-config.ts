@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { resolveRepositoryRoot } from "../../resolve-repository-root.ts";
+import { resolveRepositoryRoot } from "../../repository/root.ts";
 
 const SEMGREP_CONFIG_CANDIDATES = [
   ".semgrep",
