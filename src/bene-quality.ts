@@ -4,7 +4,7 @@ import type {
   ToolResultEvent as PiToolResultEvent,
   ToolResultEventResult,
 } from "@earendil-works/pi-coding-agent";
-import type { ToolResultEvent as QualityToolResultEvent } from "./tool-result-event.ts";
+import type { ToolResultEvent as QualityToolResultEvent } from "./quality/tool-result-event.ts";
 import { QualityHookService } from "./quality-hook-service.ts";
 import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
 import { executeSemgrep } from "./external-tools/semgrep/rule-store/validation.ts";
@@ -32,7 +32,7 @@ export { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 export type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
 export type { BreakerRecord } from "./circuit-breaker/record.ts";
 export { checkSourceCodePath } from "./check-source-code-path.ts";
-export type { QualityApi } from "./quality-api.ts";
+export type { QualityApi } from "./quality/api.ts";
 export { QualityHookService } from "./quality-hook-service.ts";
 export {
   QualitySettingsStore,
@@ -46,8 +46,8 @@ export {
   type RepositoryQualitySettingKey,
 } from "./repository-quality-settings-store.ts";
 export { resolveRepositoryRoot } from "./resolve-repository-root.ts";
-export type { ToolContext } from "./tool-context.ts";
-export type { ToolResultEvent } from "./tool-result-event.ts";
+export type { ToolContext } from "./quality/tool-context.ts";
+export type { ToolResultEvent } from "./quality/tool-result-event.ts";
 
 type SettingsPanel = {
   render(width: number): string[];
