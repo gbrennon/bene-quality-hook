@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { DEFAULT_QUALITY_SETTINGS } from "./settings/quality-settings.ts";
 import type { QualitySettings } from "./settings/quality-settings.ts";
-import { CircuitBreakerStore } from "./circuit-breaker-store.ts";
+import { CircuitBreakerStore } from "./circuit-breaker/store.ts";
 import { checkSourceCodePath } from "./quality/check-source-code-path.ts";
 import { resolveSemgrepConfig } from "./external-tools/semgrep/resolve-config.ts";
 import { executeLizard } from "./external-tools/lizard/executor.ts";
