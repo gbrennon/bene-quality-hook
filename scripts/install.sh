@@ -12,8 +12,24 @@ install_bundled_hook() {
   local destination_dir="$1"
   local source_name="$2"
   local output_name="$3"
-  local stale_path
+  local stale_name
   local resolved_destination
+  local owned_entrypoints=(
+    bene-quality.ts
+    bene-quality-dev.ts
+    check-source-code-path.ts
+    circuit-breaker-store.ts
+    quality-api.ts
+    quality-hook-service.ts
+    quality-settings.ts
+    quality-tool-availability.ts
+    repository-quality-settings-store.ts
+    resolve-repository-root.ts
+    tool-context.ts
+    tool-result-event.ts
+    ai-toolkit-quality.ts
+  )
+  
 
   resolved_destination="$(realpath -m "$destination_dir")"
   case "$resolved_destination" in
@@ -23,12 +39,8 @@ install_bundled_hook() {
       ;;
   esac
   mkdir -p "$destination_dir"
-  for source_path in "$source_dir"/*.ts; do
-    rm -f "$destination_dir/$(basename "$source_path")"
-  done
-  for stale_path in "$destination_dir"/ai-[t]oolkit-quality.ts; do
-    [[ -e "$stale_path" ]] || continue
-    rm -f "$stale_path"
+  for stale_name in "${owned_entrypoints[@]}"; do
+    rm -f "$destination_dir/$stale_name"
   done
   bun build "$source_dir/$source_name" \
     --target node \
