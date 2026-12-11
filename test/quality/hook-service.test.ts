@@ -2,9 +2,9 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CircuitBreakerStore } from "../src/circuit-breaker/store.ts";
-import { QualityHookService } from "../src/quality/hook-service.ts";
-import { SemgrepRuleStore } from "../src/external-tools/semgrep/rule-store/index.ts";
+import { CircuitBreakerStore } from "../../src/circuit-breaker/store.ts";
+import { QualityHookService } from "../../src/quality/hook-service.ts";
+import { SemgrepRuleStore } from "../../src/external-tools/semgrep/rule-store/index.ts";
 
 const temporaryDirectories: string[] = [];
 
