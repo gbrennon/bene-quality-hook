@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import qualityHook, * as qualityHookEntrypoint from "../src/bene-quality.ts";
 import { RepositoryCodeQualityRulesStore } from "../src/external-tools/semgrep/repository-code-quality-rules-store.ts";
-import { checkSourceCodePath } from "../src/check-source-code-path.ts";
+import { checkSourceCodePath } from "../src/quality/check-source-code-path.ts";
 import { QualitySettingsStore } from "../src/settings/quality-settings.ts";
 import { findMissingQualityTools } from "../src/quality-tool-availability.ts";
 import { getQualityMenuItems } from "../src/presentation/quality-menu.ts";
