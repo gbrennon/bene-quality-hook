@@ -5,7 +5,7 @@ import type {
   ToolResultEventResult,
 } from "@earendil-works/pi-coding-agent";
 import type { ToolResultEvent as QualityToolResultEvent } from "./quality/tool-result-event.ts";
-import { QualityHookService } from "./quality-hook-service.ts";
+import { QualityHookService } from "./quality/hook-service.ts";
 import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
 import { executeSemgrep } from "./external-tools/semgrep/rule-store/validation.ts";
 import { RepositoryCodeQualityRulesStore } from "./external-tools/semgrep/repository-code-quality-rules-store.ts";
@@ -33,7 +33,7 @@ export type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
 export type { BreakerRecord } from "./circuit-breaker/record.ts";
 export { checkSourceCodePath } from "./quality/check-source-code-path.ts";
 export type { QualityApi } from "./quality/api.ts";
-export { QualityHookService } from "./quality-hook-service.ts";
+export { QualityHookService } from "./quality/hook-service.ts";
 export {
   QualitySettingsStore,
   type QualitySettingKey,

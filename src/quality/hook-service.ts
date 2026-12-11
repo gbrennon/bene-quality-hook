@@ -1,18 +1,18 @@
 import { fileURLToPath } from "node:url";
-import { DEFAULT_QUALITY_SETTINGS } from "./settings/quality-settings.ts";
-import type { QualitySettings } from "./settings/quality-settings.ts";
-import { CircuitBreakerStore } from "./circuit-breaker/store.ts";
-import { checkSourceCodePath } from "./quality/check-source-code-path.ts";
-import { resolveSemgrepConfig } from "./external-tools/semgrep/resolve-config.ts";
-import { executeLizard } from "./external-tools/lizard/executor.ts";
-import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
-import type { QualityApi } from "./quality/api.ts";
-import type { ToolContext } from "./quality/tool-context.ts";
-import type { ToolResultEvent } from "./quality/tool-result-event.ts";
+import { DEFAULT_QUALITY_SETTINGS } from "../settings/quality-settings.ts";
+import type { QualitySettings } from "../settings/quality-settings.ts";
+import { CircuitBreakerStore } from "../circuit-breaker/store.ts";
+import { checkSourceCodePath } from "./check-source-code-path.ts";
+import { resolveSemgrepConfig } from "../external-tools/semgrep/resolve-config.ts";
+import { executeLizard } from "../external-tools/lizard/executor.ts";
+import { SemgrepRuleStore } from "../external-tools/semgrep/rule-store/index.ts";
+import type { QualityApi } from "./api.ts";
+import type { ToolContext } from "./tool-context.ts";
+import type { ToolResultEvent } from "./tool-result-event.ts";
 
 const EDIT_TOOLS: Readonly<Record<string, true>> = { write: true, edit: true };
 const DEFAULT_SEMGREP_RULES_PATH = fileURLToPath(
-  new URL("./external-tools/semgrep/rules", import.meta.url),
+  new URL("../external-tools/semgrep/rules", import.meta.url),
 );
 
 export interface QualityHookServiceOptions {
