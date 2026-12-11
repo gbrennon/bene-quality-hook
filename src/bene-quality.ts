@@ -19,7 +19,7 @@ import {
   findMissingQualityTools,
   formatMissingQualityToolsMessage,
   type QualityToolAvailabilityOptions,
-} from "./quality-tool-availability.ts";
+} from "./external-tools/availability.ts";
 import {
   isQualitySettingKey,
   qualitySettingEntries,
