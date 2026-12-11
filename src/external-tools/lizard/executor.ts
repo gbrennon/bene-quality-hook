@@ -1,4 +1,4 @@
-import type { QualityApi } from "../../quality-api.ts";
+import type { QualityApi } from "../../quality/api.ts";
 import type { QualitySettings } from "../../quality-settings.ts";
 
 export function executeLizard(
