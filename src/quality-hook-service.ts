@@ -6,9 +6,6 @@ import { checkSourceCodePath } from "./check-source-code-path.ts";
 import { resolveSemgrepConfig } from "./external-tools/semgrep/resolve-config.ts";
 import { executeLizard } from "./external-tools/lizard/executor.ts";
 import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
-import type { QualityApi } from "./quality-api.ts";
-import type { ToolContext } from "./tool-context.ts";
-import type { ToolResultEvent } from "./tool-result-event.ts";
 
 const EDIT_TOOLS: Readonly<Record<string, true>> = { write: true, edit: true };
 const DEFAULT_SEMGREP_RULES_PATH = fileURLToPath(
