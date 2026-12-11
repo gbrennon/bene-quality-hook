@@ -26,7 +26,7 @@ import {
   QualitySettingsStore,
   type QualitySettingKey,
   type QualitySettings,
-} from "./quality-settings.ts";
+} from "./settings/quality-settings.ts";
 import { getQualityMenuItems } from "./presentation/quality-menu.ts";
 export { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 export type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
@@ -39,7 +39,7 @@ export {
   type QualitySettingKey,
   type QualitySettings,
   type QualitySettingsStoreOptions,
-} from "./quality-settings.ts";
+} from "./settings/quality-settings.ts";
 export {
   isRepositoryQualitySettingKey,
   RepositoryQualitySettingsStore,

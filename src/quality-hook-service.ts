@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { DEFAULT_QUALITY_SETTINGS } from "./quality-settings.ts";
-import type { QualitySettings } from "./quality-settings.ts";
+import { DEFAULT_QUALITY_SETTINGS } from "./settings/quality-settings.ts";
+import type { QualitySettings } from "./settings/quality-settings.ts";
 import { CircuitBreakerStore } from "./circuit-breaker-store.ts";
 import { checkSourceCodePath } from "./check-source-code-path.ts";
 import { resolveSemgrepConfig } from "./external-tools/semgrep/resolve-config.ts";
