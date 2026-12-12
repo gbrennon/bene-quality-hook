@@ -1,4 +1,4 @@
-## [Unreleased]
+## [0.2.2] - 2026-12-10
 
 ### Features
 
@@ -44,6 +44,8 @@
 - **circuit-breaker**: Remove old options path
 - **circuit-breaker**: Remove old record path
 - **semgrep**: Remove redundant resolver prefixes
+- **quality**: Group host contracts
+- **quality**: Preserve grouped contract files
 
 ### Testing
 
@@ -60,6 +62,7 @@
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
