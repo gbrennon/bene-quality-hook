@@ -26,7 +26,9 @@ install_bundled_hook() {
   for source_path in "$source_dir"/*.ts; do
     rm -f "$destination_dir/$(basename "$source_path")"
   done
-  for stale_path in "$destination_dir"/ai-[t]oolkit-quality.ts; do
+  for stale_path in \
+    "$destination_dir"/ai-[t]oolkit-quality.ts \
+    "$destination_dir"/quality-hook-service.ts; do
     [[ -e "$stale_path" ]] || continue
     rm -f "$stale_path"
   done
