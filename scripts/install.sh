@@ -28,7 +28,13 @@ install_bundled_hook() {
   done
   for stale_path in \
     "$destination_dir"/ai-[t]oolkit-quality.ts \
-    "$destination_dir"/quality-hook-service.ts; do
+    "$destination_dir"/quality-hook-service.ts \
+    "$destination_dir"/circuit-breaker-store.ts \
+    "$destination_dir"/check-source-code-path.ts \
+    "$destination_dir"/quality-settings.ts \
+    "$destination_dir"/quality-tool-availability.ts \
+    "$destination_dir"/repository-quality-settings-store.ts \
+    "$destination_dir"/resolve-repository-root.ts; do
     [[ -e "$stale_path" ]] || continue
     rm -f "$stale_path"
   done
