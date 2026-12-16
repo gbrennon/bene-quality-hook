@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resolveRepositoryRoot } from "../src/repository/root.ts";
+import { resolveRepositoryRoot } from "../../src/repository/root.ts";
 
 const temporaryDirectories: string[] = [];
 
