@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import type { BreakerRecord } from "./circuit-breaker/record.ts";
-import type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
+import type { BreakerRecord } from "./record.ts";
+import type { CircuitBreakerOptions } from "./options.ts";
 
 export class CircuitBreakerStore {
   private readonly statePath: string;
