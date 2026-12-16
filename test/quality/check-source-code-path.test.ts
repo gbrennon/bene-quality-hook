@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { checkSourceCodePath } from "../src/check-source-code-path.ts";
+import { checkSourceCodePath } from "../../src/quality/check-source-code-path.ts";
 
 describe("checkSourceCodePath", () => {
   test("accepts supported source, Haskell, and Markdown extensions", () => {
