@@ -28,6 +28,10 @@ import {
   type QualitySettings,
 } from "./settings/quality-settings.ts";
 import { getQualityMenuItems } from "./presentation/quality-menu.ts";
+
+const SEMGREP_RULES_PATH = fileURLToPath(
+  new URL("./external-tools/semgrep/rules", import.meta.url),
+);
 export { CircuitBreakerStore } from "./circuit-breaker/store.ts";
 export type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
 export type { BreakerRecord } from "./circuit-breaker/record.ts";
@@ -653,19 +657,16 @@ async function handleCommand(
 export function registerBeneCommand(
   pi: ExtensionAPI,
   settingsStore = new QualitySettingsStore(),
-  repositoryRulesStore = new RepositoryCodeQualityRulesStore(
-    fileURLToPath(new URL("./external-tools/semgrep/rules", import.meta.url)),
-  ),
+  repositoryRulesStore = new RepositoryCodeQualityRulesStore(SEMGREP_RULES_PATH),
   repositorySettingsStore = new RepositoryQualitySettingsStore(),
 ): QualityHookService {
   const settings = settingsStore.load();
   const semgrepStore = new SemgrepRuleStore({
-    installedRulesPath: fileURLToPath(
-      new URL("./external-tools/semgrep/rules", import.meta.url),
-    ),
+    installedRulesPath: SEMGREP_RULES_PATH,
   });
   const service = new QualityHookService({
     settings,
+    semgrepRulesPath: SEMGREP_RULES_PATH,
     semgrepRuleStore: semgrepStore,
     settingsResolver: (cwd) => {
       const repositoryRoot = resolveRepositoryRoot(cwd);

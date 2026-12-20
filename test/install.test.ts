@@ -6,6 +6,15 @@ import { pathToFileURL } from "node:url";
 const projectRoot = resolve(import.meta.dir, "..");
 const installerPath = join(projectRoot, "scripts/install.sh");
 const staleEntrypointName = ["ai", "toolkit", "quality.ts"].join("-");
+const staleRootModuleNames = [
+  "quality-hook-service.ts",
+  "circuit-breaker-store.ts",
+  "check-source-code-path.ts",
+  "quality-settings.ts",
+  "quality-tool-availability.ts",
+  "repository-quality-settings-store.ts",
+  "resolve-repository-root.ts",
+];
 const unrelatedTypeScriptName = "unrelated-extension.ts";
 const unrelatedLegacyLikeName = "ai-legacy-quality.ts";
 type InstalledExtensionAPI = {
@@ -56,7 +65,9 @@ async function installNormalMode(): Promise<void> {
     await Promise.all(
       destinations.map(async (destination) => {
         await mkdir(destination, { recursive: true });
-        await writeFile(join(destination, "quality-hook-service.ts"), "export default {};\n");
+        for (const staleRootModuleName of staleRootModuleNames) {
+          await writeFile(join(destination, staleRootModuleName), "export default {};\n");
+        }
         await writeFile(
           join(destination, staleEntrypointName),
           "export default {};\n",
