@@ -1,12 +1,21 @@
 ## [Unreleased]
 
+### Bug Fixes
+
+- **installer**: Remove stale service entrypoint
+- **installer**: Remove all stale root hooks
+- **semgrep**: Pass bundled rules path explicitly
+
 ### Testing
 
 - **settings**: Mirror quality settings test path
 - **repository**: Mirror repository test layout
+- **installer**: Cover all stale root modules
+- **quality**: Group service test
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 ## [0.2.2] - 2026-12-10
 
@@ -61,6 +70,7 @@
 - **circuit-breaker**: Group store implementation
 - **repository**: Group repository modules
 - **external-tools**: Group availability checks
+- **quality**: Group hook service
 
 ### Testing
 
