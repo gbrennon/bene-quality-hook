@@ -9,7 +9,7 @@ import {
   qualitySettingEntries,
   QualitySettingsStore,
   type QualitySettingKey,
-} from "../src/settings/quality-settings.ts";
+} from "../../src/settings/quality-settings.ts";
 
 const temporaryDirectories: string[] = [];
 
