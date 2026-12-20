@@ -1,3 +1,13 @@
+## [Unreleased]
+
+### Testing
+
+- **settings**: Mirror quality settings test path
+- **repository**: Mirror repository test layout
+
+### Miscellaneous Tasks
+
+- **changelog**: Update generated changelog
 ## [0.2.2] - 2026-12-10
 
 ### Features
@@ -46,6 +56,11 @@
 - **semgrep**: Remove redundant resolver prefixes
 - **quality**: Group host contracts
 - **quality**: Preserve grouped contract files
+- **settings**: Group quality configuration
+- **quality**: Group source path policy
+- **circuit-breaker**: Group store implementation
+- **repository**: Group repository modules
+- **external-tools**: Group availability checks
 
 ### Testing
 
