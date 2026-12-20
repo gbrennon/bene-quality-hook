@@ -5,7 +5,7 @@ import type {
   ToolResultEventResult,
 } from "@earendil-works/pi-coding-agent";
 import type { ToolResultEvent as QualityToolResultEvent } from "./quality/tool-result-event.ts";
-import { QualityHookService } from "./quality-hook-service.ts";
+import { QualityHookService } from "./quality/hook-service.ts";
 import { SemgrepRuleStore } from "./external-tools/semgrep/rule-store/index.ts";
 import { executeSemgrep } from "./external-tools/semgrep/rule-store/validation.ts";
 import { RepositoryCodeQualityRulesStore } from "./external-tools/semgrep/repository-code-quality-rules-store.ts";
@@ -28,12 +28,16 @@ import {
   type QualitySettings,
 } from "./settings/quality-settings.ts";
 import { getQualityMenuItems } from "./presentation/quality-menu.ts";
+
+const SEMGREP_RULES_PATH = fileURLToPath(
+  new URL("./external-tools/semgrep/rules", import.meta.url),
+);
 export { CircuitBreakerStore } from "./circuit-breaker/store.ts";
 export type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
 export type { BreakerRecord } from "./circuit-breaker/record.ts";
 export { checkSourceCodePath } from "./quality/check-source-code-path.ts";
 export type { QualityApi } from "./quality/api.ts";
-export { QualityHookService } from "./quality-hook-service.ts";
+export { QualityHookService } from "./quality/hook-service.ts";
 export {
   QualitySettingsStore,
   type QualitySettingKey,
@@ -653,19 +657,16 @@ async function handleCommand(
 export function registerBeneCommand(
   pi: ExtensionAPI,
   settingsStore = new QualitySettingsStore(),
-  repositoryRulesStore = new RepositoryCodeQualityRulesStore(
-    fileURLToPath(new URL("./external-tools/semgrep/rules", import.meta.url)),
-  ),
+  repositoryRulesStore = new RepositoryCodeQualityRulesStore(SEMGREP_RULES_PATH),
   repositorySettingsStore = new RepositoryQualitySettingsStore(),
 ): QualityHookService {
   const settings = settingsStore.load();
   const semgrepStore = new SemgrepRuleStore({
-    installedRulesPath: fileURLToPath(
-      new URL("./external-tools/semgrep/rules", import.meta.url),
-    ),
+    installedRulesPath: SEMGREP_RULES_PATH,
   });
   const service = new QualityHookService({
     settings,
+    semgrepRulesPath: SEMGREP_RULES_PATH,
     semgrepRuleStore: semgrepStore,
     settingsResolver: (cwd) => {
       const repositoryRoot = resolveRepositoryRoot(cwd);
