@@ -13,25 +13,25 @@ import {
   isRepositoryQualitySettingKey,
   RepositoryQualitySettingsStore,
   type RepositoryQualitySettingKey,
-} from "./repository-quality-settings-store.ts";
-import { resolveRepositoryRoot } from "./resolve-repository-root.ts";
+} from "./repository/quality-settings-store.ts";
+import { resolveRepositoryRoot } from "./repository/root.ts";
 import {
   findMissingQualityTools,
   formatMissingQualityToolsMessage,
   type QualityToolAvailabilityOptions,
-} from "./quality-tool-availability.ts";
+} from "./external-tools/availability.ts";
 import {
   isQualitySettingKey,
   qualitySettingEntries,
   QualitySettingsStore,
   type QualitySettingKey,
   type QualitySettings,
-} from "./quality-settings.ts";
+} from "./settings/quality-settings.ts";
 import { getQualityMenuItems } from "./presentation/quality-menu.ts";
-export { CircuitBreakerStore } from "./circuit-breaker-store.ts";
+export { CircuitBreakerStore } from "./circuit-breaker/store.ts";
 export type { CircuitBreakerOptions } from "./circuit-breaker/options.ts";
 export type { BreakerRecord } from "./circuit-breaker/record.ts";
-export { checkSourceCodePath } from "./check-source-code-path.ts";
+export { checkSourceCodePath } from "./quality/check-source-code-path.ts";
 export type { QualityApi } from "./quality/api.ts";
 export { QualityHookService } from "./quality-hook-service.ts";
 export {
@@ -39,13 +39,13 @@ export {
   type QualitySettingKey,
   type QualitySettings,
   type QualitySettingsStoreOptions,
-} from "./quality-settings.ts";
+} from "./settings/quality-settings.ts";
 export {
   isRepositoryQualitySettingKey,
   RepositoryQualitySettingsStore,
   type RepositoryQualitySettingKey,
-} from "./repository-quality-settings-store.ts";
-export { resolveRepositoryRoot } from "./resolve-repository-root.ts";
+} from "./repository/quality-settings-store.ts";
+export { resolveRepositoryRoot } from "./repository/root.ts";
 export type { ToolContext } from "./quality/tool-context.ts";
 export type { ToolResultEvent } from "./quality/tool-result-event.ts";
 

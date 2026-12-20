@@ -1,4 +1,4 @@
-import type { QualitySettingKey } from "../quality-settings.ts";
+import type { QualitySettingKey } from "../settings/quality-settings.ts";
 
 export type QualityMenuItemId =
   | "show-current-settings"
