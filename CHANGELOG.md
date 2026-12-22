@@ -1,5 +1,24 @@
 ## [Unreleased]
 
+### Bug Fixes
+
+- **installer**: Remove stale service entrypoint
+- **installer**: Remove all stale root hooks
+- **semgrep**: Pass bundled rules path explicitly
+
+### Testing
+
+- **settings**: Mirror quality settings test path
+- **repository**: Mirror repository test layout
+- **installer**: Cover all stale root modules
+- **quality**: Group service test
+
+### Miscellaneous Tasks
+
+- **changelog**: Update generated changelog
+- **changelog**: Update generated changelog
+## [0.2.2] - 2026-12-10
+
 ### Features
 
 - **external-tools**: Add Lizard executor
@@ -44,6 +63,14 @@
 - **circuit-breaker**: Remove old options path
 - **circuit-breaker**: Remove old record path
 - **semgrep**: Remove redundant resolver prefixes
+- **quality**: Group host contracts
+- **quality**: Preserve grouped contract files
+- **settings**: Group quality configuration
+- **quality**: Group source path policy
+- **circuit-breaker**: Group store implementation
+- **repository**: Group repository modules
+- **external-tools**: Group availability checks
+- **quality**: Group hook service
 
 ### Testing
 
@@ -60,6 +87,7 @@
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog

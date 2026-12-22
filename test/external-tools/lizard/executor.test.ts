@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { QualityApi } from "../../../src/quality-api.ts";
+import type { QualityApi } from "../../../src/quality/api.ts";
 import { executeLizard } from "../../../src/external-tools/lizard/executor.ts";
 
 test("executes Lizard with configured limits and returns its result", async () => {
