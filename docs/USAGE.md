@@ -108,18 +108,24 @@ fallbacks when no persisted override exists.
 
 Bene uses the first matching source in this order:
 
-1. an explicit repository `.semgrep` configuration;
-2. an explicit repository `semgrep` configuration;
-3. repository rule directories: `.bene/code-quality-rules/`,
-   `.semgrep-rules/`, or `.code-quality-rules/`;
-4. a global customized rule file under
-   `$XDG_CONFIG_HOME/bene/semgrep-rules/`;
-5. the bundled rule file installed with Bene.
+1. explicit repository `.semgrep` or `semgrep` configuration;
+2. repository rule directories, in this exact precedence order:
+   `.bene/ast/`, `.bene/code-quality-rules/`, `.ast/rules/`,
+   `.semgrep-rules/`, `.code-quality-rules/`;
+3. global customized rule directories under `$XDG_CONFIG_HOME/bene/`, in this
+   exact precedence order: `.bene/ast/`, `.bene/code-quality-rules/`, `ast/`,
+   `code-quality-rules/`, `.ast/rules/`, `.semgrep-rules/`,
+   `.code-quality-rules/`, and the legacy `semgrep-rules/`;
+4. the bundled rule file installed with Bene.
 
-When repository rule directories do not exist, Bene can create
-`.bene/code-quality-rules/` from selected bundled rules. The interactive action
-`Persist code quality rules in this repository` requires confirmation and
-validates generated files with `semgrep --validate` before replacing them.
+The first matching repository rule directory is used for both Semgrep
+execution and persisted selected rules. The first matching global customized
+directory is used for both Semgrep execution and global rule persistence. When
+no supported repository rule directory exists, Bene creates `.bene/ast/` from
+selected bundled rules. When no global customized directory exists, Bene
+creates `$XDG_CONFIG_HOME/bene/ast/`. The interactive action `Persist code
+quality rules in this repository` requires confirmation and validates generated
+files with `semgrep --validate` before replacing them.
 
 Use the neutral `rules` command for global rule customization:
 
