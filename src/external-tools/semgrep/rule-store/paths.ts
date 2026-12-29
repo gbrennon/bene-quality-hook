@@ -1,6 +1,6 @@
-import { existsSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { isDirectory } from "../fs-utils.ts";
 
 const GLOBAL_RULE_DIRECTORY_CANDIDATES = [
   ".bene/ast",
@@ -26,16 +26,4 @@ export function resolveSemgrepRulesDirectory(configRoot: string): string {
     if (isDirectory(candidatePath)) return candidatePath;
   }
   return join(root, GLOBAL_RULE_DIRECTORY_CANDIDATES[0]);
-}
-
-export function customizedRulesPath(configRoot: string, languageFile: string): string {
-  return join(resolveSemgrepRulesDirectory(configRoot), languageFile);
-}
-
-function isDirectory(path: string): boolean {
-  try {
-    return existsSync(path) && statSync(path).isDirectory();
-  } catch {
-    return false;
-  }
 }
