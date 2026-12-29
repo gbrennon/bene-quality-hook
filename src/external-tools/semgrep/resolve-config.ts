@@ -9,13 +9,17 @@ const SEMGREP_CONFIG_CANDIDATES = [
   ".semgrep.yaml",
   "semgrep.yml",
   "semgrep.yaml",
+  ".bene/ast",
   ".bene/code-quality-rules",
+  ".ast/rules",
   ".semgrep-rules",
   ".code-quality-rules",
 ] as const;
 
 const REPOSITORY_RULE_DIRECTORY_CANDIDATES = [
+  ".bene/ast",
   ".bene/code-quality-rules",
+  ".ast/rules",
   ".semgrep-rules",
   ".code-quality-rules",
 ] as const;
