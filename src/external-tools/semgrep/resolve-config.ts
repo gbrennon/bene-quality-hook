@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { resolveRepositoryRoot } from "../../repository/root.ts";
+import { isDirectory } from "./fs-utils.ts";
 
 const SEMGREP_CONFIG_CANDIDATES = [
   ".semgrep",
@@ -70,14 +71,6 @@ export function resolveRepositoryCodeQualityRulesPath(cwd: string): string {
     if (isDirectory(candidatePath)) return candidatePath;
   }
   return join(repositoryRoot, REPOSITORY_RULE_DIRECTORY_CANDIDATES[0]);
-}
-
-function isDirectory(path: string): boolean {
-  try {
-    return existsSync(path) && statSync(path).isDirectory();
-  } catch {
-    return false;
-  }
 }
 
 
