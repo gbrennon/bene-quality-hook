@@ -38,6 +38,63 @@ test("does not replace the existing customized rule after a failed validation", 
   expect(await readFile(path, "utf8")).toBe("rules: []");
 });
 
+test("prefers the .bene global namespace over neutral global directories", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bene-semgrep-store-"));
+  temporaryDirectories.push(directory);
+  const installed = join(directory, "installed");
+  const config = join(directory, "config");
+  await mkdir(installed);
+  await mkdir(join(config, ".bene", "ast"), { recursive: true });
+  await mkdir(join(config, "ast"), { recursive: true });
+  await writeFile(join(installed, "python.yml"), "rules: []");
+  await writeFile(join(config, ".bene", "ast", "python.yml"), "rules: [.bene]");
+  await writeFile(join(config, "ast", "python.yml"), "rules: [neutral]");
+  const store = new SemgrepRuleStore({ installedRulesPath: installed, configRoot: config });
+
+  expect(store.getCustomizedRulesPath()).toBe(join(config, ".bene", "ast"));
+  await expect(store.read("python.yml")).resolves.toBe("rules: [.bene]");
+});
+
+test("prefers the Bene global ast directory over lower-precedence directories", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bene-semgrep-store-"));
+  temporaryDirectories.push(directory);
+  const installed = join(directory, "installed");
+  const config = join(directory, "config");
+  await mkdir(installed);
+  await mkdir(join(config, "code-quality-rules"), { recursive: true });
+  await mkdir(join(config, "ast"), { recursive: true });
+  await mkdir(join(config, "semgrep-rules"), { recursive: true });
+  await writeFile(join(installed, "python.yml"), "rules: []");
+  await writeFile(join(config, "code-quality-rules", "python.yml"), "rules: [code-quality]");
+  await writeFile(join(config, "ast", "python.yml"), "rules: [ast]");
+  await writeFile(join(config, "semgrep-rules", "python.yml"), "rules: [legacy]");
+  const store = new SemgrepRuleStore({ installedRulesPath: installed, configRoot: config });
+
+  expect(store.getCustomizedRulesPath()).toBe(join(config, "ast"));
+  await expect(store.read("python.yml")).resolves.toBe("rules: [ast]");
+});
+
+test("uses the legacy global semgrep-rules directory when preferred directories are absent", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "bene-semgrep-store-"));
+  temporaryDirectories.push(directory);
+  const installed = join(directory, "installed");
+  const config = join(directory, "config");
+  await mkdir(installed);
+  await mkdir(join(config, "semgrep-rules"), { recursive: true });
+  await writeFile(join(installed, "python.yml"), "rules: []");
+  const store = new SemgrepRuleStore({ installedRulesPath: installed, configRoot: config });
+
+  await store.saveValidated("python.yml", "rules: [legacy]\n", async () => ({
+    code: 0,
+    stdout: "",
+    stderr: "",
+  }));
+
+  expect(await readFile(join(config, "semgrep-rules", "python.yml"), "utf8")).toBe(
+    "rules: [legacy]\n",
+  );
+});
+
 test("persists a validated customized rule", async () => {
   const directory = await mkdtemp(join(tmpdir(), "bene-semgrep-store-"));
   temporaryDirectories.push(directory);
