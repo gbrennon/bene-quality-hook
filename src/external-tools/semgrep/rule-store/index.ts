@@ -1,6 +1,10 @@
 import { access, copyFile, mkdir, readFile, readdir, rm } from "node:fs/promises";
-import { basename, join } from "node:path";
-import { customizedRulesPath, resolveSemgrepRulesConfigRoot } from "./paths.ts";
+import { basename, dirname, join } from "node:path";
+import {
+  customizedRulesPath,
+  resolveSemgrepRulesConfigRoot,
+  resolveSemgrepRulesDirectory,
+} from "./paths.ts";
 import { validateAndPersist, type SemgrepExec } from "./validation.ts";
 
 export interface SemgrepRuleStoreOptions {
@@ -18,7 +22,7 @@ export class SemgrepRuleStore {
   }
 
   public getCustomizedRulesPath(): string {
-    return join(this.configRoot, "semgrep-rules");
+    return resolveSemgrepRulesDirectory(this.configRoot);
   }
 
   public getCustomizedPath(languageFile: string): string {
@@ -50,7 +54,7 @@ export class SemgrepRuleStore {
       await access(customizedPath);
       return customizedPath;
     } catch {
-      await mkdir(join(this.configRoot, "semgrep-rules"), { recursive: true });
+      await mkdir(dirname(customizedPath), { recursive: true });
       await copyFile(join(this.installedRulesPath, fileName), customizedPath);
       return customizedPath;
     }
@@ -72,7 +76,7 @@ export class SemgrepRuleStore {
     exec: SemgrepExec,
   ): Promise<void> {
     const destination = this.getCustomizedPath(languageFile);
-    await mkdir(join(this.configRoot, "semgrep-rules"), { recursive: true });
+    await mkdir(dirname(destination), { recursive: true });
     await validateAndPersist(destination, content, exec);
   }
 
@@ -81,6 +85,6 @@ export class SemgrepRuleStore {
       await rm(this.getCustomizedPath(languageFile), { force: true });
       return;
     }
-    await rm(join(this.configRoot, "semgrep-rules"), { recursive: true, force: true });
+    await rm(this.getCustomizedRulesPath(), { recursive: true, force: true });
   }
 }
