@@ -1,10 +1,7 @@
+import { constants as fsConstants } from "node:fs";
 import { access, copyFile, mkdir, readFile, readdir, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import {
-  customizedRulesPath,
-  resolveSemgrepRulesConfigRoot,
-  resolveSemgrepRulesDirectory,
-} from "./paths.ts";
+import { resolveSemgrepRulesConfigRoot, resolveSemgrepRulesDirectory } from "./paths.ts";
 import { validateAndPersist, type SemgrepExec } from "./validation.ts";
 
 export interface SemgrepRuleStoreOptions {
@@ -15,23 +12,25 @@ export interface SemgrepRuleStoreOptions {
 export class SemgrepRuleStore {
   private readonly installedRulesPath: string;
   private readonly configRoot: string;
+  private readonly resolvedRulesDirectory: string;
 
   public constructor(options: SemgrepRuleStoreOptions) {
     this.installedRulesPath = options.installedRulesPath;
     this.configRoot = resolveSemgrepRulesConfigRoot(options.configRoot);
+    this.resolvedRulesDirectory = resolveSemgrepRulesDirectory(this.configRoot);
   }
 
   public getCustomizedRulesPath(): string {
-    return resolveSemgrepRulesDirectory(this.configRoot);
+    return this.resolvedRulesDirectory;
   }
 
   public getCustomizedPath(languageFile: string): string {
-    return customizedRulesPath(this.configRoot, basename(languageFile));
+    return join(this.resolvedRulesDirectory, basename(languageFile));
   }
 
   public async listCustomized(): Promise<string[]> {
     try {
-      return (await readdir(this.getCustomizedRulesPath())).filter((file) => file.endsWith(".yml"));
+      return (await readdir(this.getCustomizedRulesPath())).filter((file) => /\.ya?ml$/u.test(file));
     } catch {
       return [];
     }
@@ -55,8 +54,18 @@ export class SemgrepRuleStore {
       return customizedPath;
     } catch {
       await mkdir(dirname(customizedPath), { recursive: true });
-      await copyFile(join(this.installedRulesPath, fileName), customizedPath);
-      return customizedPath;
+      try {
+        await copyFile(
+          join(this.installedRulesPath, fileName),
+          customizedPath,
+          fsConstants.COPYFILE_EXCL,
+        );
+        return customizedPath;
+      } catch (error: unknown) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        await access(customizedPath);
+        return customizedPath;
+      }
     }
   }
 
@@ -85,6 +94,6 @@ export class SemgrepRuleStore {
       await rm(this.getCustomizedPath(languageFile), { force: true });
       return;
     }
-    await rm(this.getCustomizedRulesPath(), { recursive: true, force: true });
+    await rm(this.resolvedRulesDirectory, { recursive: true, force: true });
   }
 }
