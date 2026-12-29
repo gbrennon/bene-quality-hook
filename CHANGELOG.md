@@ -1,5 +1,35 @@
 ## [Unreleased]
 
+### Features
+
+- **semgrep**: Add Bene rule directory candidates
+- **semgrep**: Resolve customized rule directories
+- **semgrep**: Add global rule directory resolver
+- **semgrep**: Extract shared isDirectory helper
+
+### Bug Fixes
+
+- **semgrep**: Make rule loading race-safe
+
+### Refactor
+
+- **semgrep**: Centralize global path probing
+- **semgrep**: Use shared isDirectory helper
+
+### Documentation
+
+- **semgrep**: Document rule directory precedence
+
+### Testing
+
+- **semgrep**: Update repository rule path expectation
+- **semgrep**: Cover repository rule destinations
+- **semgrep**: Cover Bene repository paths
+- **semgrep**: Cover global rule precedence
+- **semgrep**: Cover global Bene precedence
+- **semgrep**: Cover race-safe customized rules
+## [0.3.0] - 2026-12-25
+
 ### Bug Fixes
 
 - **installer**: Remove stale service entrypoint
@@ -15,6 +45,7 @@
 
 ### Miscellaneous Tasks
 
+- **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 - **changelog**: Update generated changelog
 ## [0.2.2] - 2026-12-10
