@@ -431,7 +431,7 @@ describe("bene-quality", () => {
     expect(host.selectOptions[1]).toContain("[ ] bash.yml:no-dynamic-eval");
     expect(host.selectOptions[2]).toContain("[x] bash.yml:no-dynamic-eval");
     expect(host.selectOptions[3]).toEqual(["Confirm", "Cancel"]);
-    await expect(readFile(join(directory, ".bene", "code-quality-rules", "bash.yml"), "utf8")).resolves.toContain(
+    await expect(readFile(join(directory, ".bene", "ast", "bash.yml"), "utf8")).resolves.toContain(
       "id: no-dynamic-eval",
     );
     expect(host.notifications).toEqual([

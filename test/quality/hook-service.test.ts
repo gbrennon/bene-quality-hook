@@ -193,6 +193,47 @@ afterEach(async () => {
     expect(calls[1]).toContain(join(customizedRules, "python.yml"));
   });
 
+  test("prefers the Bene global ast directory over legacy customized rules", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    const installedRules = join(directory, "installed-rules");
+    const customizedRules = join(directory, "semgrep-rules");
+    const preferredRules = join(directory, ".bene", "ast");
+    const neutralRules = join(directory, "ast");
+    await mkdir(installedRules);
+    await mkdir(customizedRules);
+    await mkdir(preferredRules, { recursive: true });
+    await mkdir(neutralRules);
+    await writeFile(join(installedRules, "python.yml"), "rules: []");
+    await writeFile(join(customizedRules, "python.yml"), "rules:\n  - id: legacy\n");
+    await writeFile(join(neutralRules, "python.yml"), "rules:\n  - id: neutral\n");
+    await writeFile(join(preferredRules, "python.yml"), "rules:\n  - id: preferred\n");
+    const calls: string[][] = [];
+    const service = new QualityHookService({
+      breaker: new CircuitBreakerStore({ statePath: join(directory, "state.json") }),
+      semgrepRulesPath: installedRules,
+      semgrepRuleStore: new SemgrepRuleStore({
+        installedRulesPath: installedRules,
+        configRoot: directory,
+      }),
+    });
+    const api = {
+      exec: async (_command: string, args: string[]) => {
+        calls.push(args);
+        return { code: 0, stdout: "", stderr: "" };
+      },
+    };
+
+    await service.processToolResultEvent(
+      api,
+      { toolName: "write", input: { path: "src/main.py" }, content: [] },
+      { cwd: directory },
+    );
+
+    expect(calls[1]).toContain(preferredRules);
+    expect(calls[1]).not.toContain(join(customizedRules, "python.yml"));
+  });
+
   test("passes repository semgrep rules before fallback rules", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);

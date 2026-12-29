@@ -71,7 +71,13 @@ describe("resolveSemgrepConfig", () => {
     );
   });
 
-  test.each([".bene/code-quality-rules", ".semgrep-rules", ".code-quality-rules"])(
+  test.each([
+    ".bene/ast",
+    ".bene/code-quality-rules",
+    ".ast/rules",
+    ".semgrep-rules",
+    ".code-quality-rules",
+  ])(
     "recognizes repository code quality rules in %s",
     async (candidate) => {
       const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
@@ -84,6 +90,36 @@ describe("resolveSemgrepConfig", () => {
     },
   );
 
+  test("prefers .bene/ast when multiple repository rule directories exist", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    for (const candidate of [".bene/ast", ".bene/code-quality-rules", ".ast/rules"]) {
+      const rulesDirectory = join(directory, candidate);
+      await mkdir(rulesDirectory, { recursive: true });
+      await writeFile(join(rulesDirectory, "python.yml"), "rules: []");
+    }
+
+    expect(findRepositorySemgrepConfig(directory)).toBe(join(directory, ".bene", "ast"));
+    expect(resolveRepositoryCodeQualityRulesPath(directory)).toBe(join(directory, ".bene", "ast"));
+  });
+
+  test("keeps .bene/code-quality-rules ahead of .ast/rules", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
+    temporaryDirectories.push(directory);
+    for (const candidate of [".bene/code-quality-rules", ".ast/rules"]) {
+      const rulesDirectory = join(directory, candidate);
+      await mkdir(rulesDirectory, { recursive: true });
+      await writeFile(join(rulesDirectory, "python.yml"), "rules: []");
+    }
+
+    expect(findRepositorySemgrepConfig(directory)).toBe(
+      join(directory, ".bene", "code-quality-rules"),
+    );
+    expect(resolveRepositoryCodeQualityRulesPath(directory)).toBe(
+      join(directory, ".bene", "code-quality-rules"),
+    );
+  });
+
   test("uses the first existing repository rules directory for persistence", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
@@ -93,13 +129,13 @@ describe("resolveSemgrepConfig", () => {
     expect(resolveRepositoryCodeQualityRulesPath(directory)).toBe(rulesDirectory);
   });
 
-  test("defaults persistence to .bene/code-quality-rules", async () => {
+  test("defaults persistence to .bene/ast", async () => {
     const directory = await mkdtemp(join(tmpdir(), "bene-quality-hook-"));
     temporaryDirectories.push(directory);
     await writeFile(join(directory, ".semgrep-rules"), "not a directory");
 
     expect(resolveRepositoryCodeQualityRulesPath(directory)).toBe(
-      join(directory, ".bene", "code-quality-rules"),
+      join(directory, ".bene", "ast"),
     );
   });
 

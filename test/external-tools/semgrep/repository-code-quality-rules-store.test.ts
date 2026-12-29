@@ -43,9 +43,31 @@ describe("RepositoryCodeQualityRulesStore", () => {
     await store.persist(directory, [repositoryRuleKey("python.yml", "no-exec")]);
 
     await expect(store.listPersistedRuleKeys(directory)).resolves.toEqual(["python.yml:no-exec"]);
-    await expect(readFile(join(directory, ".bene", "code-quality-rules", "python.yml"), "utf8")).resolves.toContain(
+    await expect(readFile(join(directory, ".bene", "ast", "python.yml"), "utf8")).resolves.toContain(
       "id: no-exec",
     );
+  });
+
+  test("persists into an existing .ast/rules directory", async () => {
+    const { directory, store } = await createStore();
+    await mkdir(join(directory, ".ast", "rules"), { recursive: true });
+
+    await store.persist(directory, [repositoryRuleKey("python.yml", "no-exec")]);
+
+    await expect(readFile(join(directory, ".ast", "rules", "python.yml"), "utf8")).resolves.toContain(
+      "id: no-exec",
+    );
+  });
+
+  test("persists into an existing legacy directory", async () => {
+    const { directory, store } = await createStore();
+    await mkdir(join(directory, ".bene", "code-quality-rules"), { recursive: true });
+
+    await store.persist(directory, [repositoryRuleKey("python.yml", "no-exec")]);
+
+    await expect(
+      readFile(join(directory, ".bene", "code-quality-rules", "python.yml"), "utf8"),
+    ).resolves.toContain("id: no-exec");
   });
 
   test("rejects unknown rule IDs without writing", async () => {
