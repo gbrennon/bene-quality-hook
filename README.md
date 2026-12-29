@@ -1,5 +1,10 @@
 # Bene Code Quality Hook
 
+> [!NOTE]
+> If you are viewing this repository elsewhere, please be aware that it may be
+> a read-only mirror. The original repository lives on Codeberg:
+> [https://codeberg.org/gbrennon/bene-quality-hook](https://codeberg.org/gbrennon/bene-quality-hook).
+
 Bene is a shared post-tool quality hook for Pi and OMP. After a successful
 write or edit, it checks the modified source file with Lizard and Semgrep
 before the next change continues.
