@@ -1,0 +1,360 @@
+rules:
+  - id: bene-architecture-typescript-domain-imports-only-domain
+    languages:
+      - typescript
+    severity: ERROR
+    message: Domain code may depend only on domain code and pure language/runtime abstractions
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/domain/**/*.ts
+    patterns:
+      - pattern-either:
+          - pattern: import $DEFAULT from "$MODULE"
+          - pattern: import type $DEFAULT from "$MODULE"
+          - pattern: import * as $NAMESPACE from "$MODULE"
+          - pattern: import { $IMPORTS } from "$MODULE"
+          - pattern: import type * as $NAMESPACE from "$MODULE"
+          - pattern: import type { $IMPORTS } from "$MODULE"
+          - pattern: import "$MODULE"
+          - pattern: export { $EXPORTS } from "$MODULE"
+          - pattern: export type { $EXPORTS } from "$MODULE"
+          - pattern: export * from "$MODULE"
+      - metavariable-regex:
+          metavariable: $MODULE
+          regex: '^(?!\.)|/(application|infrastructure|presentation)(/|$)'
+
+  - id: bene-architecture-typescript-application-imports-only-domain-and-ports
+    languages:
+      - typescript
+    severity: ERROR
+    message: Application code cannot depend on infrastructure, framework, or presentation code
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/application/**/*.ts
+    patterns:
+      - pattern-either:
+          - pattern: import $DEFAULT from "$MODULE"
+          - pattern: import type $DEFAULT from "$MODULE"
+          - pattern: import * as $NAMESPACE from "$MODULE"
+          - pattern: import { $IMPORTS } from "$MODULE"
+          - pattern: import type * as $NAMESPACE from "$MODULE"
+          - pattern: import type { $IMPORTS } from "$MODULE"
+          - pattern: import "$MODULE"
+          - pattern: export { $EXPORTS } from "$MODULE"
+          - pattern: export type { $EXPORTS } from "$MODULE"
+          - pattern: export * from "$MODULE"
+      - metavariable-regex:
+          metavariable: $MODULE
+          regex: '^(?!\.)|/(infrastructure|presentation)(/|$)'
+
+  - id: bene-architecture-typescript-ports-are-interfaces
+    languages:
+      - typescript
+    severity: ERROR
+    message: Port modules may declare interfaces and imports only; implementations belong outside the ports directory
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/application/ports/**/*.ts
+    pattern-either:
+      - pattern: class $NAME { ... }
+      - pattern: function $NAME(...) { ... }
+      - pattern: const $NAME = ...
+      - pattern: let $NAME = ...
+      - pattern: type $NAME = $TYPE
+      - pattern-regex: '\benum\s+[A-Za-z_$][A-Za-z0-9_$]*\s*\{'
+
+  - id: bene-architecture-typescript-inbound-port-implementation-location
+    languages:
+      - typescript
+    severity: ERROR
+    message: Inbound ports must be implemented by application services under `src/application/services/`
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/**/*.ts
+      exclude:
+        - src/application/services/**/*.ts
+        - src/application/ports/**/*.ts
+    patterns:
+      - pattern: class $CLASS implements $PORT { ... }
+      - metavariable-regex:
+          metavariable: $PORT
+          regex: '.*InboundPort$'
+
+  - id: bene-architecture-typescript-application-service-location
+    languages:
+      - typescript
+    severity: ERROR
+    message: Application services must be declared under `src/application/services/`
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/**/*.ts
+      exclude:
+        - src/application/services/**/*.ts
+    patterns:
+      - pattern: class $CLASS { ... }
+      - metavariable-regex:
+          metavariable: $CLASS
+          regex: '.*ApplicationService$'
+
+  - id: bene-architecture-typescript-outbound-port-implementation-location
+    languages:
+      - typescript
+    severity: ERROR
+    message: Outbound ports must be implemented by infrastructure adapters under `src/infrastructure/adapters/`
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/**/*.ts
+      exclude:
+        - src/infrastructure/adapters/**/*.ts
+        - src/application/ports/**/*.ts
+    patterns:
+      - pattern: class $CLASS implements $PORT { ... }
+      - metavariable-regex:
+          metavariable: $PORT
+          regex: '.*OutboundPort$'
+
+  - id: bene-architecture-typescript-adapter-location
+    languages:
+      - typescript
+    severity: ERROR
+    message: Adapters must be declared under `src/infrastructure/adapters/`
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/**/*.ts
+      exclude:
+        - src/infrastructure/adapters/**/*.ts
+    patterns:
+      - pattern: class $CLASS { ... }
+      - metavariable-regex:
+          metavariable: $CLASS
+          regex: '.*Adapter$'
+
+  - id: bene-architecture-typescript-service-instantiation-only-in-di
+    languages:
+      - typescript
+    severity: ERROR
+    message: Application service instances must be constructed by the infrastructure DI container
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/**/*.ts
+      exclude:
+        - src/infrastructure/di/**/*.ts
+    patterns:
+      - pattern: new $SERVICE(...)
+      - metavariable-regex:
+          metavariable: $SERVICE
+          regex: '.*ApplicationService$'
+
+  - id: bene-architecture-typescript-adapter-instantiation-only-in-di
+    languages:
+      - typescript
+    severity: ERROR
+    message: Infrastructure adapters must be constructed by the infrastructure DI container
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/**/*.ts
+      exclude:
+        - src/infrastructure/di/**/*.ts
+    patterns:
+      - pattern: new $ADAPTER(...)
+      - metavariable-regex:
+          metavariable: $ADAPTER
+          regex: '.*Adapter$'
+
+  - id: bene-architecture-typescript-application-services-depend-on-ports
+    languages:
+      - typescript
+    severity: ERROR
+    message: Application services may depend only on application outbound-port interfaces
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/application/services/**/*.ts
+    pattern-either:
+      - patterns:
+          - pattern: 'constructor(..., $PARAM: $TYPE, ...) { ... }'
+          - metavariable-regex:
+              metavariable: $TYPE
+              regex: '^(?!.*OutboundPort$).*'
+      - patterns:
+          - pattern: constructor(..., $PARAM = new $ADAPTER(...), ...) { ... }
+          - metavariable-regex:
+              metavariable: $ADAPTER
+              regex: '.*Adapter$'
+
+  - id: bene-architecture-typescript-application-service-inbound-port-import
+    languages:
+      - typescript
+    severity: ERROR
+    message: Application services may import only the single inbound port they implement
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/application/services/**/*.ts
+    patterns:
+      - pattern-either:
+          - pattern: import { $PORT } from "$MODULE"
+          - pattern: import $PORT from "$MODULE"
+      - metavariable-regex:
+          metavariable: $PORT
+          regex: '.*InboundPort$'
+      - pattern-not-inside: |
+          import { $PORT } from "$MODULE";
+          ...
+          class $CLASS implements $PORT {
+            ...
+          }
+      - pattern-not-inside: |
+          import $PORT from "$MODULE";
+          ...
+          class $CLASS implements $PORT {
+            ...
+          }
+
+  - id: bene-architecture-typescript-presentation-no-infrastructure-dependency
+    languages:
+      - typescript
+    severity: ERROR
+    message: Presentation must obtain ready-to-use services from CompositionRoot or the DI container
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/presentation/**/*.ts
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: import $DEFAULT from "$MODULE"
+              - pattern: import type $DEFAULT from "$MODULE"
+              - pattern: import * as $NAMESPACE from "$MODULE"
+              - pattern: import type * as $NAMESPACE from "$MODULE"
+              - pattern: import { $IMPORTS } from "$MODULE"
+              - pattern: import type { $IMPORTS } from "$MODULE"
+              - pattern: import "$MODULE"
+              - pattern: export { $EXPORTS } from "$MODULE"
+              - pattern: export type { $EXPORTS } from "$MODULE"
+              - pattern: export * from "$MODULE"
+          - metavariable-regex:
+              metavariable: $MODULE
+              regex: '/infrastructure/(?!di(?:/|$))'
+      - patterns:
+          - pattern: new $SERVICE(...)
+          - metavariable-regex:
+              metavariable: $SERVICE
+              regex: '.*ApplicationService$'
+      - patterns:
+          - pattern: new $ADAPTER(...)
+          - metavariable-regex:
+              metavariable: $ADAPTER
+              regex: '.*Adapter$'
+
+  - id: bene-architecture-typescript-composition-root-no-literal-constructor-arguments
+    languages:
+      - typescript
+    severity: ERROR
+    message: CompositionRoot must pass named values/classes, not magic literal constructor arguments
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/presentation/**/*.ts
+    patterns:
+      - pattern-inside: |
+          class CompositionRoot {
+            ...
+          }
+      - pattern-either:
+          - pattern: new $CLASS("$VALUE")
+          - pattern: new $CLASS("$VALUE", ...)
+          - pattern: new $CLASS($NUMBER)
+          - pattern: new $CLASS($NUMBER, ...)
+          - pattern: new $CLASS(true)
+          - pattern: new $CLASS(true, ...)
+          - pattern: new $CLASS(false)
+          - pattern: new $CLASS(false, ...)
+
+  - id: bene-architecture-typescript-one-class-per-file
+    languages:
+      - typescript
+    severity: ERROR
+    message: Keep one class per source file.
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+      limitation: This is a syntactic same-file check; Semgrep cannot enforce one class per file across generated or ignored sources.
+    paths:
+      include:
+        - src/**/*.ts
+      exclude:
+        - test/**/*.ts
+        - tests/**/*.ts
+        - '**/*.d.ts'
+    pattern: |
+      class $FIRST {
+        ...
+      }
+      ...
+      class $SECOND {
+        ...
+      }
