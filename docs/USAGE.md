@@ -127,6 +127,50 @@ creates `$XDG_CONFIG_HOME/bene/ast/`. The interactive action `Persist code
 quality rules in this repository` requires confirmation and validates generated
 files with `semgrep --validate` before replacing them.
 
+### Repository architecture policy
+
+This repository tracks `.bene/ast/` as its Semgrep configuration. Because `.bene/ast/`
+has higher precedence than lower-priority repository rule directories, it replaces
+the bundled fallback for this repository rather than augmenting it.
+`.bene/ast/typescript.yml` intentionally carries the existing TypeScript security
+rules, while new architecture checks live in `.bene/ast/architecture.yml`.
+
+The architecture policy uses these layer and filename conventions:
+
+- domain code lives under `src/domain/` and may contain only domain dependencies;
+- application code lives under `src/application/`;
+- inbound and outbound ports live under
+  `src/application/ports/inbound/` and `src/application/ports/outbound/`;
+- application services live under `src/application/services/`;
+- infrastructure adapters live under `src/infrastructure/adapters/`;
+- the infrastructure DI container lives under `src/infrastructure/di/`;
+- the presentation composition root is the `CompositionRoot` class in the
+  kebab-case `composition-root.ts` convention;
+- a source file containing one class uses the class name converted to kebab-case
+  for its filename.
+
+The enforced dependency and construction rules are:
+
+- domain and application code do not import outer layers or frameworks;
+- port modules contain interfaces and imports only;
+- each application service implements the single inbound port it imports;
+- application services depend only on application outbound-port interfaces;
+- inbound-port implementations are application services;
+- outbound-port implementations are infrastructure adapters;
+- application service and adapter construction occurs in the infrastructure DI
+  container;
+- presentation consumes ready-to-use services through `CompositionRoot` or the
+  DI container, rather than constructing services or adapters;
+- composition-root wiring cannot pass raw literal constructor arguments; and
+- each source file contains one class.
+
+These checks are single-file and syntactic. Semgrep cannot prove a complete
+repository dependency graph, runtime object graph, cross-file interface
+conformance, or side-effect freedom. Path aliases, generated files, and
+unrecognized import forms may require additional rules. Run
+`bash scripts/verify-architecture-rules.sh` to validate the YAML and both the
+positive and negative architecture fixtures.
+
 Use the neutral `rules` command for global rule customization:
 
 ```text
