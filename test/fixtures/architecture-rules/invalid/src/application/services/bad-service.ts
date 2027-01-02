@@ -1,4 +1,4 @@
-import { CreateOrderInboundPort } from "../ports/inbound/create-order-inbound-port";
+import { CreateOrderInboundPort } from "../ports/inbound/bad-port";
 
 type PostgresOrderRepositoryAdapter = {
   saveOrder(): Promise<void>;
