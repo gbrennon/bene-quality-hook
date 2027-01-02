@@ -87,6 +87,7 @@ expected_ids=(
   bene-architecture-typescript-service-instantiation-only-in-di
   bene-architecture-typescript-adapter-instantiation-only-in-di
   bene-architecture-typescript-application-services-depend-on-ports
+  bene-architecture-typescript-application-service-outbound-port-provenance
   bene-architecture-typescript-application-service-inbound-port-import
   bene-architecture-typescript-presentation-no-infrastructure-dependency
   bene-architecture-typescript-composition-root-no-literal-constructor-arguments
