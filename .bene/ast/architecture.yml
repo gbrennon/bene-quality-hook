@@ -231,6 +231,43 @@ rules:
               metavariable: $ADAPTER
               regex: '.*Adapter$'
 
+  - id: bene-architecture-typescript-application-service-outbound-port-provenance
+    languages:
+      - typescript
+    severity: ERROR
+    message: Application services must use outbound-port types imported from `src/application/ports/outbound/`
+    metadata:
+      category: architecture
+      technology: [typescript]
+      confidence: HIGH
+      policy: repository
+    paths:
+      include:
+        - src/application/services/**/*.ts
+    pattern-either:
+      - patterns:
+          - pattern-either:
+              - pattern: import { $PORT } from "$MODULE"
+              - pattern: import type { $PORT } from "$MODULE"
+              - pattern: import $PORT from "$MODULE"
+              - pattern: import type $PORT from "$MODULE"
+          - metavariable-regex:
+              metavariable: $PORT
+              regex: '.*OutboundPort$'
+          - metavariable-regex:
+              metavariable: $MODULE
+              regex: '^(?!.*(?:^|/)ports/outbound(?:/|$)).*'
+      - patterns:
+          - pattern: type $PORT = $TYPE
+          - metavariable-regex:
+              metavariable: $PORT
+              regex: '.*OutboundPort$'
+      - patterns:
+          - pattern: interface $PORT { $MEMBER }
+          - metavariable-regex:
+              metavariable: $PORT
+              regex: '.*OutboundPort$'
+
   - id: bene-architecture-typescript-application-service-inbound-port-import
     languages:
       - typescript
