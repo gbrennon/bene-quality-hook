@@ -1,4 +1,4 @@
-import type { InfrastructureType } from "../infrastructure/adapters/postgres-order-repository-adapter";
+import type { CreateOrderInboundPort as InfrastructureType } from "../infrastructure/bad-inbound-implementation";
 
 declare const CreateOrderApplicationService: new () => unknown;
 declare const PostgresOrderRepositoryAdapter: new () => unknown;
